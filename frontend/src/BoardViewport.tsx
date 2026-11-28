@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode, PointerEvent } from 'react'
 
 type Point = { x: number; y: number }
-type Bounds = { left: number; right: number; top: number; bottom: number }
 
-export default function BoardViewport({ children, home, startBounds, vertical, resetKey }: {
-  children: ReactNode; home: Point; startBounds: Bounds; vertical: boolean; resetKey: string
+export default function BoardViewport({ children, home }: {
+  children: ReactNode; home: Point
 }) {
   const viewport = useRef<HTMLDivElement>(null)
   const pointers = useRef(new Map<number, Point>())
@@ -14,38 +13,22 @@ export default function BoardViewport({ children, home, startBounds, vertical, r
   const [camera, setCamera] = useState({ x: 0, y: 0, zoom: 1 })
   const homeRef = useRef(home)
   useEffect(() => { homeRef.current = home }, [home])
-  const startRef = useRef(startBounds)
-  useEffect(() => { startRef.current = startBounds }, [startBounds])
 
   function center() {
-    const rect = viewport.current!.getBoundingClientRect()
+    const rect = viewport.current?.getBoundingClientRect()
+    if (!rect) return
     setCamera({ x: rect.width / 2 - homeRef.current.x, y: rect.height / 3 - homeRef.current.y, zoom: 1 })
   }
   useEffect(() => {
     const element = viewport.current!
-    function frameStarts() {
-      const rect = element.getBoundingClientRect()
-      if (!rect.width || !rect.height) return
-      const bounds = startRef.current
+    center()
+    const observer = new ResizeObserver(() => {
       pointers.current.clear()
-      const zoom = Math.min(1, (rect.width - 32) / (bounds.right - bounds.left),
-        (rect.height - 48) / (bounds.bottom - bounds.top))
-      if (zoom < 0.85) {
-        // Large groups need panning; keep individual tiles readable and tappable.
-        center()
-        return
-      }
-      setCamera({
-        x: vertical ? rect.width / 2 - (bounds.left + bounds.right) / 2 * zoom : 16 - bounds.left * zoom,
-        y: 16 - bounds.top * zoom,
-        zoom,
-      })
-    }
-    frameStarts()
-    const observer = new ResizeObserver(frameStarts)
+      center()
+    })
     observer.observe(element)
     return () => observer.disconnect()
-  }, [resetKey, vertical])
+  }, [])
 
   function zoom(factor: number, point?: Point) {
     const rect = viewport.current!.getBoundingClientRect()

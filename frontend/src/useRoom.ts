@@ -5,7 +5,7 @@ import { invitedRoom } from './invitations'
 
 type RoomEvent = 'create_room' | 'join_room' | 'leave_room' | 'start_game' | 'roll_dice' | 'move_piece'
   | 'skip_absent_turn' | 'remove_absent'
-type Status = 'connecting' | 'recovering' | 'ready' | 'conflict' | 'replaced'
+type Status = 'connecting' | 'recovering' | 'ready' | 'sending' | 'conflict' | 'replaced'
 const storageKey = 'pixies.session'
 
 function storedSession(key: string): PlayerSession | null {
@@ -28,20 +28,20 @@ export function useRoom() {
   const [room, setRoom] = useState<Room | null>(null)
   const [session, setSession] = useState(readSession)
   const [status, setStatus] = useState<Status>('connecting')
-  const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const saved = useRef(session)
-  const ready = useRef(false)
-  const busy = useRef(false)
-  const paused = useRef(false)
+  const phase = useRef<Status>('connecting')
   const takeover = useRef(false)
-  // Invalidate acknowledgements from an earlier connection or synchronization.
   const epoch = useRef(0)
   const recover = useRef<(takeover?: boolean) => Promise<void>>(async () => {})
 
   function changeStatus(value: Status) {
-    ready.current = value === 'ready'
+    phase.current = value
     setStatus(value)
+  }
+
+  function paused() {
+    return phase.current === 'conflict' || phase.current === 'replaced'
   }
 
   function remember(value: PlayerSession | null) {
@@ -50,7 +50,6 @@ export function useRoom() {
     setSession(value)
     try {
       if (value) {
-        // Preserve a previous room when following a different invitation, including legacy storage.
         const active = storedSession(storageKey)
         if (active) localStorage.setItem(`${storageKey}.${active.code}`, JSON.stringify(active))
         localStorage.setItem(`${storageKey}.${value.code}`, JSON.stringify(value))
@@ -66,14 +65,13 @@ export function useRoom() {
   }
 
   function updateRoom(value: Room) {
-    // A late acknowledgement must not replace a newer broadcast.
+    // Ignore acknowledgements older than the latest broadcast.
     setRoom(current => current?.code === value.code && current.revision > value.revision ? current : value)
   }
 
   function rejected(response: Extract<RoomResponse, { ok: false }>) {
     setError(response.error)
     if (response.code === 'session_in_use' || (response.code === 'session_inactive' && saved.current)) {
-      paused.current = true
       changeStatus('conflict')
     } else if (response.code === 'invalid_session' || response.code === 'room_not_found'
       || response.code === 'session_inactive') {
@@ -84,38 +82,26 @@ export function useRoom() {
   }
 
   useEffect(() => {
-    let active = true
-
-    function invalidate() {
-      ++epoch.current
-      ready.current = false
-    }
+    function invalidate() { ++epoch.current }
 
     async function synchronize(force = false) {
       const version = ++epoch.current
-      busy.current = false
-      setPending(false)
       changeStatus('recovering')
       try {
         const credentials = saved.current
-        // These events only read/rebind the session; gameplay is never replayed.
         const response: RoomResponse = await socket.volatile.timeout(5000).emitWithAck(
           credentials ? 'resume_room' : 'sync_room',
           credentials ? { code: credentials.code, recovery_key: credentials.recovery_key, takeover: force } : {},
         )
-        if (!active || version !== epoch.current) return
+        if (version !== epoch.current) return
+        changeStatus('ready')
         if (response.ok) {
           if (response.session) remember(response.session)
           if (response.room) updateRoom(response.room)
           setError('')
-          changeStatus('ready')
-        } else {
-          changeStatus('ready')
-          rejected(response)
-        }
+        } else rejected(response)
       } catch {
-        if (!active || version !== epoch.current) return
-        // Force a new connection and fetch state before enabling actions.
+        if (version !== epoch.current) return
         socket.disconnect()
         socket.connect()
       }
@@ -123,7 +109,7 @@ export function useRoom() {
     recover.current = synchronize
 
     function onConnect() {
-      if (paused.current) return
+      if (paused()) return
       if (saved.current) {
         const force = takeover.current
         takeover.current = false
@@ -134,29 +120,23 @@ export function useRoom() {
       }
     }
     function onDisconnect(reason: string) {
-      if (reason === 'io server disconnect' && saved.current && !paused.current) {
+      if (reason === 'io server disconnect' && saved.current && !paused()) {
         onReplaced()
         return
       }
       invalidate()
-      busy.current = false
-      setPending(false)
-      if (!paused.current) changeStatus('connecting')
+      if (!paused()) changeStatus('connecting')
     }
     function onConnectError() {
-      if (!paused.current) setError('Cannot connect to the server. Retrying…')
+      if (!paused()) setError('Cannot connect to the server. Retrying…')
     }
     function onRoom(value: Room) {
-      if (!paused.current && value.code === saved.current?.code) updateRoom(value)
+      if (!paused() && value.code === saved.current?.code) updateRoom(value)
     }
     function onReplaced() {
-      paused.current = true
       invalidate()
-      busy.current = false
-      setPending(false)
       changeStatus('replaced')
       setError('Control of this player was moved to another window.')
-      // A deliberate takeover must never trigger automatic recovery here.
       socket.disconnect()
     }
 
@@ -170,7 +150,6 @@ export function useRoom() {
     socket.connect()
 
     return () => {
-      active = false
       invalidate()
       socket.off('connect', onConnect)
       socket.off('disconnect', onDisconnect)
@@ -184,17 +163,15 @@ export function useRoom() {
   }, [])
 
   async function send(event: RoomEvent, payload = {}) {
-    if (!socket.connected || !ready.current || busy.current) return
+    if (!socket.connected || phase.current !== 'ready') return
     const version = epoch.current
-    busy.current = true
-    setPending(true)
+    changeStatus('sending')
     setError('')
     try {
       const response: RoomResponse = await socket.volatile.timeout(5000).emitWithAck(event, payload)
       if (version !== epoch.current) return
-      if (!response.ok) {
-        rejected(response)
-      } else if (event === 'leave_room') {
+      if (!response.ok) rejected(response)
+      else if (event === 'leave_room') {
         remember(null)
         setRoom(null)
       } else {
@@ -208,15 +185,11 @@ export function useRoom() {
         await recover.current()
       }
     } finally {
-      if (version === epoch.current) {
-        busy.current = false
-        setPending(false)
-      }
+      if (version === epoch.current && !paused()) changeStatus('ready')
     }
   }
 
   function continueHere() {
-    paused.current = false
     setError('')
     changeStatus('recovering')
     if (socket.connected) void recover.current(true)
@@ -226,12 +199,13 @@ export function useRoom() {
     }
   }
 
+  const connected = status === 'ready' || status === 'sending'
   return {
-    room, connected: status === 'ready', pending, error, send,
+    room, connected, pending: status === 'sending', error, send,
     playerId: session?.player_id, continueHere,
     needsTakeover: status === 'conflict' || status === 'replaced',
     sessionCode: session?.code,
-    connectionMessage: status === 'ready' ? 'Connected'
+    connectionMessage: connected ? 'Connected'
       : status === 'recovering' ? 'Recovering player…'
       : status === 'conflict' || status === 'replaced' ? 'Player active in another window'
       : session ? 'Reconnecting…' : 'Connecting…',

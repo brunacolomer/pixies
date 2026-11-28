@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { GameState, Room, RoomResponse } from './socket'
+import type { Room, RoomResponse } from './socket'
 import Board from './Board'
 import Dice from './Dice'
 import RoomInvitation from './RoomInvitation'
@@ -7,7 +7,6 @@ import RoomPlayers from './RoomPlayers'
 
 interface GameProps {
   room: Room
-  game: GameState
   playerId: string | undefined
   connected: boolean
   connectionMessage: string
@@ -20,8 +19,9 @@ interface GameProps {
   onRemove: (playerId: string) => void
 }
 
-export default function Game({ room, game, playerId, connected, connectionMessage, pending, error,
+export default function Game({ room, playerId, connected, connectionMessage, pending, error,
   onLeave, onRoll, onMove, onSkip, onRemove }: GameProps) {
+  const game = room.game_state!
   const [menuOpen, setMenuOpen] = useState(false)
   const [rolling, setRolling] = useState(false)
   const [lastDie, setLastDie] = useState<number | null>(game.die)

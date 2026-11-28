@@ -43,14 +43,7 @@ export default function Board({ game, playerId, disabled, onMove }: BoardProps) 
     [id, `hsl(${index * 137.5 % 360} 65% 38%)`]))
   const ownTile = tiles.get(game.positions[playerId ?? ''])
   const home = ownTile ? { x: (ownTile.x - minX) * 48, y: (ownTile.y - minY) * 48 } : { x: 80, y: 80 }
-  const startTiles = Object.values(board.starts).map((id) => tiles.get(id)!)
-  const startBounds = {
-    left: (Math.min(...startTiles.map((tile) => tile.x)) - minX) * 48 - 52,
-    right: (Math.max(...startTiles.map((tile) => tile.x)) - minX) * 48 + 52,
-    top: (Math.min(...startTiles.map((tile) => tile.y)) - minY) * 48 - 48,
-    bottom: (Math.max(...startTiles.map((tile) => tile.y)) - minY) * 48 + 32,
-  }
-  return <BoardViewport home={home} startBounds={startBounds} vertical={mobile} resetKey={String(mobile)}>
+  return <BoardViewport key={String(mobile)} home={home}>
       <svg className="board" viewBox={`${minX} ${minY} ${width} ${height}`}
         style={{ width: width * 48, height: height * 48 }}
         role="group" aria-labelledby="board-title board-description">

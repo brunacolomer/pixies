@@ -28,7 +28,6 @@ class Room:
     code: str
     host_id: str | None
     players: dict[str, str] = field(default_factory=dict)
-    started: bool = False
     game_state: GameState | None = None
     sessions: dict[str, Session] = field(default_factory=dict)
     revision: int = 0
@@ -46,7 +45,7 @@ class Room:
             'host_id': self.host_id,
             'players': self.players.copy(),
             'connected_players': self.connected_players(),
-            'started': self.started,
+            'started': self.game_state is not None,
             'game_state': asdict(self.game_state) if self.game_state else None,
             'revision': self.revision,
         }
@@ -56,9 +55,8 @@ rooms: dict[str, Room] = {}
 connections: dict[str, tuple[str, str]] = {}
 
 
-def process_timeouts(now=None):
-    """One small sweep; passing a clock value makes deadlines testable without sleep."""
-    now = monotonic() if now is None else now
+def process_timeouts():
+    now = monotonic()
     changed = []
     for code, room in list(rooms.items()):
         if room.empty_since is not None and now - room.empty_since >= ROOM_IDLE_SECONDS:
@@ -86,11 +84,10 @@ def update_presence(room):
 
 
 def normalize_code(code):
-    if not isinstance(code, str) or not code.isascii() or len(code.strip()) != 6 or any(
-        letter not in string.ascii_uppercase for letter in code.strip().upper()
-    ):
+    code = code.strip() if isinstance(code, str) else ''
+    if len(code) != 6 or not code.isascii() or not code.isalpha():
         raise ValueError('Invalid room code. Use six letters (A–Z).')
-    return code.strip().upper()
+    return code.upper()
 
 
 def validate_player(sid, nickname):
@@ -119,7 +116,7 @@ def join_room(sid, code, nickname):
     room = rooms.get(normalize_code(code))
     if room is None:
         raise ValueError('Room not found. Check the invitation or room code.')
-    if room.started:
+    if room.game_state is not None:
         raise ValueError('The game has already started. New players cannot join.')
     if nickname.casefold() in (name.casefold() for name in room.players.values()):
         raise ValueError('Nickname is already taken in this room.')
@@ -245,13 +242,12 @@ def start_game(sid):
     room, player_id = current_player(sid)
     if room.host_id != player_id:
         raise ValueError('Only the host can start the game.')
-    if room.started:
+    if room.game_state is not None:
         raise ValueError('The game has already started.')
     room.game_state = GameState(
         board=generate_board(list(room.players)),
         players=room.players.copy(),
     )
-    room.started = True
     room.revision += 1
     return room
 

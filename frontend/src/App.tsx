@@ -19,13 +19,12 @@ function App() {
       <h1>Pixies</h1>
       <h2>Room <code>{sessionCode}</code></h2>
       <p role="alert">{error}</p>
-      <p>Continue here to move control to this window. The other window will stop controlling this player.</p>
       <button onClick={continueHere}>Continuar aquí</button>
     </main>
   }
 
   if (room?.game_state) {
-    return <Game room={room} game={room.game_state} playerId={playerId}
+    return <Game room={room} playerId={playerId}
       connected={connected} pending={pending} error={error}
       connectionMessage={connectionMessage}
       onLeave={() => { void send('leave_room') }}
@@ -45,14 +44,11 @@ function App() {
       {room ? (
         <section aria-labelledby="room-title">
           <h2 id="room-title">Room <code>{room.code}</code></h2>
-          <p>Share this code with your friends.</p>
           <RoomInvitation code={room.code} />
           <RoomPlayers room={room} playerId={playerId} disabled={disabled}
             onSkip={id => { void send('skip_absent_turn', { player_id: id }) }}
             onRemove={id => { void send('remove_absent', { player_id: id }) }} />
-          {room.started ? (
-            <p role="status">Game started!</p>
-          ) : isHost ? (
+          {isHost ? (
             <button disabled={disabled} onClick={() => send('start_game')}>Start game</button>
           ) : (
             <p role="status">Waiting for the host to start the game…</p>
@@ -66,7 +62,6 @@ function App() {
           event.preventDefault()
           void send('join_room', { nickname: nickname.trim(), code: code.trim() })
         }}>
-          {invitedRoom && <p>Invitation to room <code>{code}</code>. Enter your nickname to join.</p>}
           <label htmlFor="nickname">Nickname</label>
           <input id="nickname" value={nickname} onChange={(event) => setNickname(event.target.value)}
             maxLength={30} required autoComplete="nickname" />
