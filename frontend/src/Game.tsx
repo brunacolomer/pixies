@@ -2,20 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 import type { GameState, Room, RoomResponse } from './socket'
 import Board from './Board'
 import Dice from './Dice'
+import RoomInvitation from './RoomInvitation'
+import RoomPlayers from './RoomPlayers'
 
 interface GameProps {
   room: Room
   game: GameState
   playerId: string | undefined
   connected: boolean
+  connectionMessage: string
   pending: boolean
   error: string
   onLeave: () => void
   onRoll: () => Promise<RoomResponse | undefined>
   onMove: (tileId: string) => void
+  onSkip: (playerId: string) => void
+  onRemove: (playerId: string) => void
 }
 
-export default function Game({ room, game, playerId, connected, pending, error, onLeave, onRoll, onMove }: GameProps) {
+export default function Game({ room, game, playerId, connected, connectionMessage, pending, error,
+  onLeave, onRoll, onMove, onSkip, onRemove }: GameProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [rolling, setRolling] = useState(false)
   const [lastDie, setLastDie] = useState<number | null>(game.die)
@@ -28,7 +34,7 @@ export default function Game({ room, game, playerId, connected, pending, error, 
   }, [menuOpen])
 
   async function roll() {
-    if (rollLock.current || pending || !myTurn || game.die !== null) return
+    if (rollLock.current || !connected || pending || !myTurn || game.die !== null) return
     rollLock.current = true
     setRolling(true)
     const started = performance.now()
@@ -47,7 +53,7 @@ export default function Game({ room, game, playerId, connected, pending, error, 
       setRolling(false)
     }
   }
-  const status = game.winner ? `${game.players[game.winner]} wins!`
+  const status = !connected ? connectionMessage : game.winner ? `${game.players[game.winner]} wins!`
     : rolling ? 'Rolling…' : myTurn ? game.die !== null ? 'Tap a highlighted tile' : 'Tap the die to roll'
     : `Waiting for ${game.players[game.current_player ?? ''] ?? 'players'}`
 
@@ -70,14 +76,12 @@ export default function Game({ room, game, playerId, connected, pending, error, 
     <dialog ref={menu} className="game-menu" onCancel={() => setMenuOpen(false)} onClose={() => setMenuOpen(false)}>
       <div className="menu-heading"><h2>Room {room.code}</h2>
         <button className="secondary icon-button" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button></div>
-      <p>{connected ? 'Connected' : 'Disconnected'}</p>
-      <ul className="players">
-        {Object.entries(room.players).map(([id, name]) => <li key={id}>
-          <span>{name}{id === playerId ? ' (you)' : ''}</span>
-          {id === game.current_player && <span className="badge">Current turn</span>}
-        </li>)}
-      </ul>
-      <button className="secondary" disabled={pending} onClick={onLeave}>Leave game</button>
+      <p role="status">{connectionMessage}</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      <RoomInvitation code={room.code} />
+      <RoomPlayers room={room} playerId={playerId} disabled={!connected || pending}
+        onSkip={onSkip} onRemove={onRemove} />
+      <button className="secondary" disabled={!connected || pending} onClick={onLeave}>Leave game</button>
     </dialog>
   </main>
 }

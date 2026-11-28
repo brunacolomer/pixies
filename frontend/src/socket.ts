@@ -27,15 +27,23 @@ export interface GameState {
 
 export interface Room {
   code: string
-  host_id: string
+  revision: number
+  host_id: string | null
   players: Record<string, string>
+  connected_players: string[]
   started: boolean
   game_state: GameState | null
 }
 
+export interface PlayerSession {
+  code: string
+  player_id: string
+  recovery_key: string
+}
+
 export type RoomResponse =
-  | { ok: true; room?: Room }
-  | { ok: false; error: string }
+  | { ok: true; room?: Room; session?: PlayerSession }
+  | { ok: false; error: string; code?: string }
 
 export const socket = io(import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000', {
   autoConnect: false,

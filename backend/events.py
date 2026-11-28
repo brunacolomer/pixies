@@ -16,19 +16,42 @@ sio = socketio.AsyncServer(
 room_lock = asyncio.Lock()
 
 
+async def broadcast_timeouts():
+    # Caller holds room_lock, shared by events and the maintenance loop.
+    for room in rooms.process_timeouts():
+        await sio.emit('room_updated', room.snapshot(), to=room.code)
+
+
+async def maintain_rooms():
+    while True:
+        await asyncio.sleep(1)
+        async with room_lock:
+            await broadcast_timeouts()
+
+
+def failure(error):
+    return {'ok': False, 'error': str(error), 'code': getattr(error, 'code', 'invalid_action')}
+
+
 async def handle_event(sid, data, action, event='room_updated', enter=False):
     if not isinstance(data, dict):
         return {'ok': False, 'error': 'Payload must be an object.'}
     async with room_lock:
+        await broadcast_timeouts()
         try:
             room = action()
         except ValueError as error:
-            return {'ok': False, 'error': str(error)}
+            return failure(error)
         if enter:
             await sio.enter_room(sid, room.code)
+            # Save credentials independently of the action acknowledgement.
+            await sio.emit('session_ready', rooms.session_snapshot(sid), to=sid)
         state = room.snapshot()
         await sio.emit(event, state, to=room.code)
-        return {'ok': True, 'room': state}
+        response = {'ok': True, 'room': state}
+        if enter:
+            response['session'] = rooms.session_snapshot(sid)
+        return response
 
 
 @sio.event
@@ -55,14 +78,40 @@ async def start_game(sid, data=None):
     )
 
 
-async def remove_player(sid):
+@sio.event
+async def resume_room(sid, data=None):
+    if not isinstance(data, dict):
+        return {'ok': False, 'error': 'Payload must be an object.'}
     async with room_lock:
-        room = rooms.leave_room(sid)
-        if room is not None:
-            await sio.leave_room(sid, room.code)
-            if room.players:
-                await sio.emit('room_updated', room.snapshot(), to=room.code)
-    return {'ok': True}
+        await broadcast_timeouts()
+        try:
+            room, previous_sid = rooms.resume_room(
+                sid, data.get('code'), data.get('recovery_key'), data.get('takeover', False),
+            )
+        except ValueError as error:
+            return failure(error)
+        if previous_sid is not None:
+            await sio.leave_room(previous_sid, room.code)
+            await sio.emit('session_replaced', to=previous_sid)
+        await sio.enter_room(sid, room.code)
+        response = {'ok': True, 'room': room.snapshot(), 'session': rooms.session_snapshot(sid)}
+        await sio.emit('room_updated', response['room'], to=room.code)
+    # disconnect invokes our handler, which also acquires room_lock.
+    if previous_sid is not None:
+        await sio.disconnect(previous_sid)
+    return response
+
+
+@sio.event
+async def sync_room(sid, data=None):
+    """Read current state after an uncertain acknowledgement; never repeat an action."""
+    async with room_lock:
+        await broadcast_timeouts()
+        try:
+            room, _ = rooms.current_player(sid)
+        except ValueError as error:
+            return failure(error)
+        return {'ok': True, 'room': room.snapshot(), 'session': rooms.session_snapshot(sid)}
 
 
 @sio.event
@@ -82,9 +131,35 @@ async def move_piece(sid, data=None):
 
 @sio.event
 async def leave_room(sid, data=None):
-    return await remove_player(sid)
+    async with room_lock:
+        await broadcast_timeouts()
+        try:
+            room = rooms.leave_room(sid)
+        except ValueError as error:
+            return failure(error)
+        await sio.leave_room(sid, room.code)
+        if room.players:
+            await sio.emit('room_updated', room.snapshot(), to=room.code)
+        return {'ok': True}
 
 
 @sio.event
 async def disconnect(sid, reason):
-    await remove_player(sid)
+    async with room_lock:
+        room = rooms.disconnect(sid)
+        if room is not None:
+            await sio.emit('room_updated', room.snapshot(), to=room.code)
+
+
+@sio.event
+async def skip_absent_turn(sid, data=None):
+    return await handle_event(
+        sid, data, lambda: rooms.skip_absent_turn(sid, data.get('player_id')),
+    )
+
+
+@sio.event
+async def remove_absent(sid, data=None):
+    return await handle_event(
+        sid, data, lambda: rooms.remove_absent(sid, data.get('player_id')),
+    )

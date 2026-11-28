@@ -15,7 +15,18 @@ section > button { display: block; width: 100%; margin-top: 12px; }
 .secondary { color: #286342; background: #edf3ef; }
 .divider { margin: 12px 0; text-align: center; color: #65766b; }
 .players { list-style: none; padding: 0; margin: 24px 0; }
-.players li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #edf0ed; overflow-wrap: anywhere; }
+.players li { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid #edf0ed; overflow-wrap: anywhere; }
+.player-details { display: flex; justify-content: space-between; gap: 12px; }
+.player-details > span { min-width: 0; }
+.player-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; text-align: right; }
+.absent { color: #8b5217; font-size: 13px; }
+.player-actions, .invitation-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.player-actions button, .invitation-actions button { min-height: 44px; }
+.invitation { margin: 16px 0; }
+.copy-field { display: block; margin-top: 12px; font-size: 13px; }
+.copy-field input { margin-top: 4px; font-size: 14px; }
+.invitation p { font-size: 14px; }
+.invitation-qr { display: block; width: 240px; max-width: 100%; height: auto; margin: 12px auto; image-rendering: pixelated; }
 .badge { font-size: 13px; color: #286342; }
 .error { color: #a12b2b; }
 .board { display: block; }
