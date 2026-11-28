@@ -56,7 +56,7 @@ export default function Board({ game, playerId, disabled, onMove }: BoardProps) 
         role="group" aria-labelledby="board-title board-description">
         <title id="board-title">Game board</title>
         <desc id="board-description">{mobile
-          ? 'Players start in a row at the top. Paths lead down to the finish.'
+          ? 'Each player has a marked start. Paths lead down to the finish.'
           : 'Players start on the left. Paths lead to the finish on the right.'}</desc>
         {board.edges.map((edge) => {
           const source = tiles.get(edge.source)!

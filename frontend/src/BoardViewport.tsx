@@ -27,14 +27,19 @@ export default function BoardViewport({ children, home, startBounds, vertical, r
       const rect = element.getBoundingClientRect()
       if (!rect.width || !rect.height) return
       const bounds = startRef.current
+      pointers.current.clear()
       const zoom = Math.min(1, (rect.width - 32) / (bounds.right - bounds.left),
         (rect.height - 48) / (bounds.bottom - bounds.top))
+      if (zoom < 0.85) {
+        // Large groups need panning; keep individual tiles readable and tappable.
+        center()
+        return
+      }
       setCamera({
         x: vertical ? rect.width / 2 - (bounds.left + bounds.right) / 2 * zoom : 16 - bounds.left * zoom,
         y: 16 - bounds.top * zoom,
         zoom,
       })
-      pointers.current.clear()
     }
     frameStarts()
     const observer = new ResizeObserver(frameStarts)
