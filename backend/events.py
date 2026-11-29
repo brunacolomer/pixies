@@ -5,12 +5,13 @@ import socketio
 
 import rooms
 import game
+from definition import DEFAULT_DEFINITION
 
 sio = socketio.AsyncServer(
     async_mode='asgi',
-    cors_allowed_origins=os.getenv(
+    cors_allowed_origins=[origin.strip() for origin in os.getenv(
         'CORS_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173'
-    ).split(','),
+    ).split(',') if origin.strip()],
 )
 # Keep state changes and broadcasts ordered across concurrent clients.
 room_lock = asyncio.Lock()
@@ -33,7 +34,7 @@ def failure(error):
     return {'ok': False, 'error': str(error), 'code': getattr(error, 'code', 'invalid_action')}
 
 
-async def handle_event(sid, data, action, event='room_updated', enter=False):
+async def handle_event(sid, data, action, enter=False):
     if not isinstance(data, dict):
         return {'ok': False, 'error': 'Payload must be an object.'}
     async with room_lock:
@@ -47,7 +48,7 @@ async def handle_event(sid, data, action, event='room_updated', enter=False):
             # Save credentials independently of the action acknowledgement.
             await sio.emit('session_ready', rooms.session_snapshot(sid), to=sid)
         state = room.snapshot()
-        await sio.emit(event, state, to=room.code)
+        await sio.emit('room_updated', state, to=room.code)
         response = {'ok': True, 'room': state}
         if enter:
             response['session'] = rooms.session_snapshot(sid)
@@ -72,9 +73,10 @@ async def join_room(sid, data=None):
 
 @sio.event
 async def start_game(sid, data=None):
+    data = {} if data is None else data
     return await handle_event(
-        sid, {} if data is None else data,
-        lambda: rooms.start_game(sid), event='game_started',
+        sid, data,
+        lambda: rooms.start_game(sid, data.get('definition', DEFAULT_DEFINITION)),
     )
 
 

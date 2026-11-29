@@ -1,6 +1,8 @@
 import math
 import random
 
+from definition import DEFAULT_DEFINITION, GameDefinition
+
 TILE_SPACING = 1.7
 MIN_TILE_DISTANCE = 1.45
 EDGE_CLEARANCE = 0.85
@@ -8,46 +10,28 @@ EDGE_CLEARANCE = 0.85
 
 def generate_board(
     player_ids: list[str],
-    branch_length: int = 10,
+    definition: GameDefinition = DEFAULT_DEFINITION,
     *,
-    intersection_density: float = 0.85,
-    overlap_probability: float = 0.8,
-    min_segment_length: int = 2,
-    max_segment_length: int = 6,
-    max_branches: int = 5,
-    branching_probability: float = 0.75,
-    route_length_variation: float = 0.65,
     seed: int | None = None,
 ) -> dict:
     """Build a planar graph of irregular junctions and locally rejoining routes.
 
-    Coordinates are final display units, not grid cells. branch_length controls
-    the main route's spans (at least six); segment lengths count their intermediate
-    tiles. Local detours have independent lengths. A seed reproduces the full graph.
+    length counts the main route's spans, not tiles. Less frequent encounters
+    delay entrance merges and space out local reunions. Edges point toward the
+    finish independently of display coordinates. A seed reproduces the full graph.
     """
     if not player_ids:
         raise ValueError('At least one player is required.')
     if len(set(player_ids)) != len(player_ids):
         raise ValueError('Player IDs must be unique.')
-    if type(branch_length) is not int or branch_length < 1:
-        raise ValueError('Branch length must be a positive integer.')
-    for name, value in (
-        ('intersection_density', intersection_density),
-        ('overlap_probability', overlap_probability),
-        ('branching_probability', branching_probability),
-        ('route_length_variation', route_length_variation),
-    ):
-        if not isinstance(value, (int, float)) or not 0 <= value <= 1:
-            raise ValueError(f'{name} must be between 0 and 1.')
-    if (type(min_segment_length) is not int or type(max_segment_length) is not int
-            or not 2 <= min_segment_length <= max_segment_length):
-        raise ValueError('Segment lengths must be integers with 2 <= min <= max.')
-
-    if type(max_branches) is not int or max_branches < 2:
-        raise ValueError('max_branches must be an integer of at least 2.')
     if seed is not None and type(seed) is not int:
         raise ValueError('seed must be an integer or None.')
 
+    min_segment_length, max_segment_length = 2, 6
+    max_branches = 5
+    frequency = definition.encounter_frequency
+    entrance_scale = 1 + 2 * max(0, 0.75 - frequency)
+    intersection_density = min(1, frequency + 0.1)
     rng = random.Random(seed)
     points, kinds, edges, degrees = [], [], [], []
     starts = {}
@@ -107,8 +91,8 @@ def generate_board(
 
     def arrivals(low, high):
         size = high - low
-        x = -(count - size) * 3 + rng.uniform(-0.15, 0.15)
-        y = ((low + high - 1) / 2 - (count - 1) / 2) * 3.5 + rng.uniform(-0.15, 0.15)
+        x = -(count - size) * 3 * entrance_scale + rng.uniform(-0.15, 0.15)
+        y = ((low + high - 1) / 2 - (count - 1) / 2) * 3.5 * entrance_scale + rng.uniform(-0.15, 0.15)
         node = add_tile((x, y), 'start' if size == 1 else 'normal')
         if size == 1:
             starts[player_ids[low]] = node
@@ -120,11 +104,11 @@ def generate_board(
 
     root = arrivals(0, count)
     current = root
-    span_count = max(6, branch_length)
+    span_count = definition.length
     base_length = rng.randint(min_segment_length, max_segment_length)
     for _ in range(span_count):
         length = base_length
-        if rng.random() < route_length_variation:
+        if rng.random() < 0.65:
             length = rng.randint(min_segment_length, max_segment_length)
         distance = (length + 1) * TILE_SPACING
         angle = rng.uniform(-0.45, 0.45)
@@ -139,14 +123,14 @@ def generate_board(
     # Add local alternatives to the growing graph, including existing detours.
     # Each route moves right, so its interval adds exactly one simultaneous path.
     intervals = []
-    target_count = max(2, round(span_count * branching_probability))
+    target_count = max(2, round(span_count * frequency))
     for _ in range(target_count * 60):
         if len(intervals) >= target_count:
             break
         candidates = [node for node, point in enumerate(points)
                       if point[0] >= points[root][0] and kinds[node] == 'normal' and degrees[node] < 4]
         junctions = [node for node in candidates if degrees[node] == 3]
-        source = rng.choice(junctions if junctions and rng.random() < overlap_probability * 0.3
+        source = rng.choice(junctions if junctions and rng.random() < 0.8 * 0.3
                             else candidates)
         a = points[source]
         # Higher intersection density favors nearby reunions, not a shared column.

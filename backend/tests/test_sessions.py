@@ -33,11 +33,26 @@ class RoomTestCase(unittest.IsolatedAsyncioTestCase):
         })
 
     def assertSameGame(self, first, second):
-        for key in ('code', 'host_id', 'players', 'started', 'game_state'):
+        for key in ('code', 'host_id', 'players', 'game_state'):
             self.assertEqual(first[key], second[key], key)
 
 
 class SessionTests(RoomTestCase):
+    async def test_public_snapshot_cannot_mutate_live_board_roster_or_legal_moves(self):
+        created = await self.create()
+        await self.join(created['room']['code'])
+        await events.start_game('a')
+        with patch('game.secrets.randbelow', return_value=0):
+            rolled = await events.roll_dice('a')
+        snapshot = rolled['room']['game_state']
+        expected = json.loads(json.dumps(snapshot))
+        snapshot['board']['tiles'][0]['type'] = 'finish'
+        snapshot['players'].clear()
+        snapshot['positions'].clear()
+        snapshot['valid_moves'].append('invalid-tile')
+        self.assertEqual((await events.sync_room('a'))['room']['game_state'], expected)
+        self.assertFalse((await events.move_piece('a', {'tile_id': 'invalid-tile'}))['ok'])
+
     async def test_private_credentials_and_stable_identity(self):
         created = await self.create()
         joined = await self.join(created['room']['code'])

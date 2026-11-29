@@ -1,18 +1,23 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRoom } from './useRoom'
 import Game from './Game'
 import RoomInvitation from './RoomInvitation'
 import RoomPlayers from './RoomPlayers'
 import { invitedRoom } from './invitations'
+import { applyTheme, themes } from './themes'
+import type { ThemeName } from './themes'
 import './App.css'
 
 function App() {
   const [nickname, setNickname] = useState('')
   const [code, setCode] = useState(invitedRoom)
+  const [selectedTheme, setSelectedTheme] = useState<ThemeName>('default')
   const { room, connected, pending, error, send, playerId, needsTakeover,
     continueHere, sessionCode, connectionMessage } = useRoom()
   const disabled = !connected || pending
   const isHost = room?.host_id === playerId
+
+  useEffect(() => { applyTheme(themes[selectedTheme]) }, [selectedTheme])
 
   if (needsTakeover) {
     return <main className="lobby">
@@ -48,6 +53,16 @@ function App() {
           <RoomPlayers room={room} playerId={playerId} disabled={disabled}
             onSkip={id => { void send('skip_absent_turn', { player_id: id }) }}
             onRemove={id => { void send('remove_absent', { player_id: id }) }} />
+          <label className="theme-selector">Appearance on this device
+            <select value={selectedTheme}
+              onChange={event => setSelectedTheme(event.target.value as ThemeName)}>
+              <option value="default">Natural</option>
+              <option value="dark">Dark</option>
+              <option value="ocean">Ocean</option>
+              <option value="forest">Forest</option>
+              <option value="retro">Retro</option>
+            </select>
+          </label>
           {isHost ? (
             <button disabled={disabled} onClick={() => send('start_game')}>Start game</button>
           ) : (

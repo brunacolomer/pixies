@@ -14,10 +14,14 @@ export interface Board {
 }
 
 export interface GameState {
+  definition: {
+    length: number
+    encounter_frequency: number
+    allow_backward: boolean
+  }
   board: Board
   players: Record<string, string>
   positions: Record<string, string>
-  turn_order: string[]
   current_player: string | null
   die: number | null
   valid_moves: string[]
@@ -31,7 +35,6 @@ export interface Room {
   host_id: string | null
   players: Record<string, string>
   connected_players: string[]
-  started: boolean
   game_state: GameState | null
 }
 

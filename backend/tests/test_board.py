@@ -1,8 +1,10 @@
 import math
 import unittest
+from dataclasses import replace
 from itertools import combinations
 
 from board import generate_board
+from definition import DEFAULT_DEFINITION
 
 
 def adjacency(board):
@@ -11,6 +13,20 @@ def adjacency(board):
         neighbors[edge['source']].add(edge['target'])
         neighbors[edge['target']].add(edge['source'])
     return neighbors
+
+
+def distances_to_finish(board):
+    incoming = {tile['id']: [] for tile in board['tiles']}
+    for edge in board['edges']:
+        incoming[edge['target']].append(edge['source'])
+    finish, = [t['id'] for t in board['tiles'] if t['type'] == 'finish']
+    distances, pending = {finish: 0}, [finish]
+    for tile in pending:
+        for previous in incoming[tile]:
+            if previous not in distances:
+                distances[previous] = distances[tile] + 1
+                pending.append(previous)
+    return distances
 
 
 def intersects(a, b, c, d):
@@ -90,30 +106,32 @@ class BoardTests(unittest.TestCase):
             self.assertGreater(max(t['y'] for t in junctions) - min(t['y'] for t in junctions), 5)
 
     def test_tiles_edges_and_junctions_do_not_create_false_connections(self):
-        for count in (2, 6, 10):
-            for seed in (0, 1, 7, 19, 42):
-                with self.subTest(count=count, seed=seed):
-                    board = generate_board([str(i) for i in range(count)], seed=seed)
-                    tiles = {tile['id']: tile for tile in board['tiles']}
-                    for a, b in combinations(tiles.values(), 2):
-                        self.assertGreaterEqual(math.hypot(a['x'] - b['x'], a['y'] - b['y']), 1.449)
-                    for edge in board['edges']:
-                        a, b = tiles[edge['source']], tiles[edge['target']]
-                        self.assertLessEqual(math.hypot(a['x'] - b['x'], a['y'] - b['y']), 2.56)
-                        for node, tile in tiles.items():
-                            if node not in (a['id'], b['id']):
-                                self.assertGreaterEqual(tile_edge_distance(tile, a, b), 0.849)
-                    for first, second in combinations(board['edges'], 2):
-                        a, b = first['source'], first['target']
-                        c, d = second['source'], second['target']
-                        if {a, b}.isdisjoint((c, d)):
-                            self.assertFalse(intersects(tiles[a], tiles[b], tiles[c], tiles[d]))
+        cases = [(count, seed, DEFAULT_DEFINITION)
+                 for count in (2, 6, 10) for seed in (0, 1, 7, 19, 42)]
+        cases += [(count, 7, replace(DEFAULT_DEFINITION, length=length, encounter_frequency=frequency))
+                  for count in (2, 10) for length in (6, 30) for frequency in (0, 1)]
+        for count, seed, definition in cases:
+            with self.subTest(count=count, seed=seed, definition=definition):
+                board = generate_board([str(i) for i in range(count)], definition, seed=seed)
+                tiles = {tile['id']: tile for tile in board['tiles']}
+                for a, b in combinations(tiles.values(), 2):
+                    self.assertGreaterEqual(math.hypot(a['x'] - b['x'], a['y'] - b['y']), 1.449)
+                for edge in board['edges']:
+                    a, b = tiles[edge['source']], tiles[edge['target']]
+                    self.assertLessEqual(math.hypot(a['x'] - b['x'], a['y'] - b['y']), 2.56)
+                    for node, tile in tiles.items():
+                        if node not in (a['id'], b['id']):
+                            self.assertGreaterEqual(tile_edge_distance(tile, a, b), 0.849)
+                for first, second in combinations(board['edges'], 2):
+                    a, b = first['source'], first['target']
+                    c, d = second['source'], second['target']
+                    if {a, b}.isdisjoint((c, d)):
+                        self.assertFalse(intersects(tiles[a], tiles[b], tiles[c], tiles[d]))
 
-    def test_branch_limit_and_extreme_configuration(self):
+    def test_branch_limit_and_shortest_definition(self):
         for seed in range(5):
-            board = generate_board(['a'], seed=seed, branch_length=1,
-                                   min_segment_length=2, max_segment_length=2, max_branches=2,
-                                   branching_probability=0, intersection_density=0, overlap_probability=0)
+            definition = replace(DEFAULT_DEFINITION, length=6, encounter_frequency=0)
+            board = generate_board(['a'], definition, seed=seed)
             tiles = {tile['id']: tile for tile in board['tiles']}
             events = []
             for edge in board['edges']:
@@ -122,23 +140,58 @@ class BoardTests(unittest.TestCase):
             active = 0
             for _, change in sorted(events):
                 active += change
-                self.assertLessEqual(active, 2)
+                self.assertLessEqual(active, 5)
             self.assertGreaterEqual(len(board['edges']) - len(tiles) + 1, 2)
 
     def test_seed_and_configuration(self):
-        options = dict(seed=42, max_branches=4, min_segment_length=3, max_segment_length=5)
+        options = dict(seed=42, definition=replace(DEFAULT_DEFINITION, length=15))
         self.assertEqual(generate_board(['a', 'b'], **options), generate_board(['a', 'b'], **options))
         self.assertNotEqual(generate_board(['a'], seed=1), generate_board(['a'], seed=2))
-        self.assertNotEqual(generate_board(['a'], seed=42), generate_board(['a'], seed=42, branch_length=15))
+        self.assertNotEqual(generate_board(['a'], seed=42), generate_board(['a'], **options))
+
+    def test_length_changes_playable_distance_and_all_tiles_reach_finish_forward(self):
+        for count in (2, 6, 10):
+            for frequency in (0, 1):
+                for seed in (0, 7, 42):
+                    with self.subTest(count=count, frequency=frequency, seed=seed):
+                        distances = []
+                        for length in (6, 30):
+                            definition = replace(DEFAULT_DEFINITION, length=length, encounter_frequency=frequency)
+                            board = generate_board([str(i) for i in range(count)], definition, seed=seed)
+                            ahead = distances_to_finish(board)
+                            self.assertEqual(set(ahead), {t['id'] for t in board['tiles']})
+                            distances.append([ahead[start] for start in board['starts'].values()])
+                        self.assertTrue(all(long > short for short, long in zip(*distances)))
+
+    def test_encounters_change_shared_paths_and_reunions(self):
+        for count in (2, 6, 10):
+            for seed in (0, 7, 42):
+                metrics = []
+                for frequency in (0, 1):
+                    definition = replace(DEFAULT_DEFINITION, encounter_frequency=frequency)
+                    board = generate_board([str(i) for i in range(count)], definition, seed=seed)
+                    incoming = {t['id']: [] for t in board['tiles']}
+                    outgoing = {t['id']: [] for t in board['tiles']}
+                    for edge in board['edges']:
+                        incoming[edge['target']].append(edge['source'])
+                        outgoing[edge['source']].append(edge['target'])
+                    private_steps = []
+                    for start in board['starts'].values():
+                        tile, steps = start, 0
+                        while len(incoming[tile]) < 2:
+                            self.assertEqual(len(outgoing[tile]), 1)
+                            tile = outgoing[tile][0]
+                            steps += 1
+                        private_steps.append(steps)
+                    metrics.append((private_steps, sum(len(parents) > 1 for parents in incoming.values())))
+                with self.subTest(count=count, seed=seed):
+                    low, high = metrics
+                    self.assertTrue(all(later > earlier for later, earlier in zip(low[0], high[0])))
+                    self.assertLess(low[1], high[1])
 
     def test_invalid_parameters(self):
         for players, options in (
-            ([], {}), (['a', 'a'], {}), (['a'], {'branch_length': 0}),
-            (['a'], {'intersection_density': -0.1}),
-            (['a'], {'overlap_probability': 1.1}),
-            (['a'], {'min_segment_length': 1}),
-            (['a'], {'min_segment_length': 5, 'max_segment_length': 3}),
-            (['a'], {'max_branches': 1}), (['a'], {'seed': 'bad'}),
+            ([], {}), (['a', 'a'], {}), (['a'], {'seed': 'bad'}),
         ):
             with self.subTest(options=options), self.assertRaises(ValueError):
                 generate_board(players, **options)

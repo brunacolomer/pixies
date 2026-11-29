@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass, field
 from time import monotonic
 
 from board import generate_board
+from definition import DEFAULT_DEFINITION, GameDefinition
 from game import GameState
 import game
 
@@ -45,7 +46,6 @@ class Room:
             'host_id': self.host_id,
             'players': self.players.copy(),
             'connected_players': self.connected_players(),
-            'started': self.game_state is not None,
             'game_state': asdict(self.game_state) if self.game_state else None,
             'revision': self.revision,
         }
@@ -238,15 +238,18 @@ def skip_absent_turn(sid, player_id):
     return room
 
 
-def start_game(sid):
+def start_game(sid, definition=DEFAULT_DEFINITION):
     room, player_id = current_player(sid)
     if room.host_id != player_id:
         raise ValueError('Only the host can start the game.')
     if room.game_state is not None:
         raise ValueError('The game has already started.')
+    if not isinstance(definition, GameDefinition):
+        definition = GameDefinition.from_dict(definition)
     room.game_state = GameState(
-        board=generate_board(list(room.players)),
+        board=generate_board(list(room.players), definition),
         players=room.players.copy(),
+        definition=definition,
     )
     room.revision += 1
     return room

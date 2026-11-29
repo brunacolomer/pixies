@@ -1,32 +1,34 @@
 import secrets
 from dataclasses import dataclass, field
 
+from definition import DEFAULT_DEFINITION, GameDefinition
+
 
 @dataclass
 class GameState:
     board: dict
     players: dict[str, str]
-    positions: dict[str, str] = field(default_factory=dict)
-    turn_order: list[str] = field(default_factory=list)
-    current_player: str | None = None
+    definition: GameDefinition = DEFAULT_DEFINITION
+    positions: dict[str, str] = field(init=False)
+    current_player: str | None = field(init=False)
     die: int | None = None
     valid_moves: list[str] = field(default_factory=list)
     winner: str | None = None
     message: str = ''
 
     def __post_init__(self):
-        self.positions = self.board['starts'].copy()
-        self.turn_order = list(self.players)
-        self.current_player = self.turn_order[0]
+        self.positions = {player: self.board['starts'][player] for player in self.players}
+        self.current_player = next(iter(self.positions))
 
 
-def reachable_tiles(board, start, steps):
-    """Follow undirected edges without revisiting tiles; finish ends a move."""
+def reachable_tiles(board, start, steps, *, allow_backward=True):
+    """Follow edge direction (or both ways) without revisits; finish ends a move."""
     neighbors = {tile['id']: [] for tile in board['tiles']}
     finishes = {tile['id'] for tile in board['tiles'] if tile['type'] == 'finish'}
     for edge in board['edges']:
         neighbors[edge['source']].append(edge['target'])
-        neighbors[edge['target']].append(edge['source'])
+        if allow_backward:
+            neighbors[edge['target']].append(edge['source'])
     reachable = set()
     pending = [(start, steps, {start})]
     while pending:
@@ -48,8 +50,9 @@ def validate_turn(game, sid):
 
 
 def advance_turn(game):
-    index = game.turn_order.index(game.current_player)
-    game.current_player = game.turn_order[(index + 1) % len(game.turn_order)]
+    players = list(game.positions)
+    index = players.index(game.current_player)
+    game.current_player = players[(index + 1) % len(players)]
     game.die = None
     game.valid_moves = []
 
@@ -59,7 +62,10 @@ def roll_dice(game, sid):
     if game.die is not None:
         raise ValueError('Choose a highlighted tile before rolling again.')
     game.die = secrets.randbelow(6) + 1
-    game.valid_moves = reachable_tiles(game.board, game.positions[sid], game.die)
+    game.valid_moves = reachable_tiles(
+        game.board, game.positions[sid], game.die,
+        allow_backward=game.definition.allow_backward,
+    )
     game.message = f'{game.players[sid]} rolled {game.die}.'
     if not game.valid_moves:
         game.message += ' No valid moves. Turn skipped.'
@@ -70,19 +76,17 @@ def move_piece(game, sid, tile_id):
     validate_turn(game, sid)
     if game.die is None:
         raise ValueError('Roll the die first.')
-    if not isinstance(tile_id, str) or tile_id not in reachable_tiles(
-        game.board, game.positions[sid], game.die
-    ):
+    if not isinstance(tile_id, str) or tile_id not in game.valid_moves:
         raise ValueError('Choose a tile reachable in exactly the rolled number of steps.')
     captured = [player for player, position in game.positions.items()
                 if player != sid and position == tile_id]
     for player in captured:
         game.positions[player] = game.board['starts'][player]
     game.positions[sid] = tile_id
-    game.valid_moves = []
-    game.die = None
     finish = next(tile for tile in game.board['tiles'] if tile['id'] == tile_id)
     if finish['type'] == 'finish':
+        game.valid_moves = []
+        game.die = None
         game.winner = sid
         game.current_player = None
         game.message = f'{game.players[sid]} wins!'
@@ -95,11 +99,10 @@ def move_piece(game, sid, tile_id):
 
 
 def remove_player(game, sid):
-    if sid not in game.turn_order:
+    if sid not in game.positions:
         return
     if game.current_player == sid:
         advance_turn(game)
-    game.turn_order.remove(sid)
-    game.positions.pop(sid, None)
-    if not game.turn_order:
+    del game.positions[sid]
+    if not game.positions:
         game.current_player = None

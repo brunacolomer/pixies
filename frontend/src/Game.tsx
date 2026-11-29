@@ -25,7 +25,6 @@ export default function Game({ room, playerId, connected, connectionMessage, pen
   const [menuOpen, setMenuOpen] = useState(false)
   const [rolling, setRolling] = useState(false)
   const [lastDie, setLastDie] = useState<number | null>(game.die)
-  const rollLock = useRef(false)
   const menu = useRef<HTMLDialogElement>(null)
   const myTurn = game.current_player === playerId && !game.winner
   useEffect(() => {
@@ -34,8 +33,7 @@ export default function Game({ room, playerId, connected, connectionMessage, pen
   }, [menuOpen])
 
   async function roll() {
-    if (rollLock.current || !connected || pending || !myTurn || game.die !== null) return
-    rollLock.current = true
+    if (rolling || !connected || pending || !myTurn || game.die !== null) return
     setRolling(true)
     const started = performance.now()
     try {
@@ -49,7 +47,6 @@ export default function Game({ room, playerId, connected, connectionMessage, pen
         setLastDie(state?.die ?? (skippedRoll ? Number(skippedRoll[1]) : null))
       }
     } finally {
-      rollLock.current = false
       setRolling(false)
     }
   }
