@@ -1,0 +1,18 @@
+:root[data-theme="forest"] {
+  --bg-color: #f0e8d5;
+  --surface-color: #ffffff;
+  --text-color: #2a3a2f;
+  --border-color: #c8bca0;
+  --primary-color: #4a5d23;
+  --primary-text: #ffffff;
+  --accent-color: #7eb169;
+  --tile-bg: #faf6eb;
+  --tile-border: #c2b89e;
+  --start-bg: #a3bba0;
+  --finish-bg: #ffeaa7;
+  --edge-color: #d4cdb6;
+  --dice-shake-duration: 180ms;
+  --dice-shake-rotation-start: -9deg;
+  --dice-shake-rotation-end: 9deg;
+  color-scheme: light;
+}

@@ -1,5 +1,6 @@
 import asyncio
 import os
+import socket
 
 import socketio
 
@@ -7,11 +8,22 @@ import rooms
 import game
 from definition import DEFAULT_DEFINITION
 
+
+def cors_origins():
+    configured = os.getenv('CORS_ORIGINS')
+    if configured is not None:
+        return [origin.strip() for origin in configured.split(',') if origin.strip()]
+    hosts = {'localhost', '127.0.0.1', socket.gethostname()}
+    try:
+        hosts.update(socket.gethostbyname_ex(socket.gethostname())[2])
+    except OSError:
+        pass
+    return [f'http://{host}:5173' for host in sorted(hosts)]
+
+
 sio = socketio.AsyncServer(
     async_mode='asgi',
-    cors_allowed_origins=[origin.strip() for origin in os.getenv(
-        'CORS_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173'
-    ).split(',') if origin.strip()],
+    cors_allowed_origins=cors_origins(),
 )
 # Keep state changes and broadcasts ordered across concurrent clients.
 room_lock = asyncio.Lock()
@@ -128,6 +140,15 @@ async def roll_dice(sid, data=None):
 async def move_piece(sid, data=None):
     return await handle_event(
         sid, data, lambda: rooms.play(sid, game.move_piece, data.get('tile_id')),
+    )
+
+
+@sio.event
+async def resolve_challenge(sid, data=None):
+    return await handle_event(
+        sid, data, lambda: rooms.play(
+            sid, game.resolve_challenge, data.get('challenge_id'), data.get('outcome'),
+        ),
     )
 
 

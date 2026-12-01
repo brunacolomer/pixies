@@ -4,7 +4,7 @@ import type { PlayerSession, Room, RoomResponse } from './socket'
 import { invitedRoom } from './invitations'
 
 type RoomEvent = 'create_room' | 'join_room' | 'leave_room' | 'start_game' | 'roll_dice' | 'move_piece'
-  | 'skip_absent_turn' | 'remove_absent'
+  | 'skip_absent_turn' | 'remove_absent' | 'resolve_challenge'
 type Status = 'connecting' | 'recovering' | 'ready' | 'sending' | 'conflict' | 'replaced'
 const storageKey = 'pixies.session'
 

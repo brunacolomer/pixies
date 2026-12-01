@@ -4,20 +4,25 @@ import Game from './Game'
 import RoomInvitation from './RoomInvitation'
 import RoomPlayers from './RoomPlayers'
 import { invitedRoom } from './invitations'
-import { applyTheme, themes } from './themes'
+import { applyTheme, savedTheme } from './themes'
 import type { ThemeName } from './themes'
-import './App.css'
+import ThemePicker from './ThemePicker'
+import ThemeArtwork from './ThemeArtwork'
+import { gamePresets } from './gamePresets'
+import type { GamePresetName } from './gamePresets'
 
 function App() {
   const [nickname, setNickname] = useState('')
   const [code, setCode] = useState(invitedRoom)
-  const [selectedTheme, setSelectedTheme] = useState<ThemeName>('default')
+  const [selectedTheme, setSelectedTheme] = useState<ThemeName>(savedTheme)
+  const [selectedGame, setSelectedGame] = useState<GamePresetName>('party')
+  const preset = gamePresets[selectedGame]
   const { room, connected, pending, error, send, playerId, needsTakeover,
     continueHere, sessionCode, connectionMessage } = useRoom()
   const disabled = !connected || pending
   const isHost = room?.host_id === playerId
 
-  useEffect(() => { applyTheme(themes[selectedTheme]) }, [selectedTheme])
+  useEffect(() => { applyTheme(selectedTheme) }, [selectedTheme])
 
   if (needsTakeover) {
     return <main className="lobby">
@@ -31,40 +36,38 @@ function App() {
   if (room?.game_state) {
     return <Game room={room} playerId={playerId}
       connected={connected} pending={pending} error={error}
-      connectionMessage={connectionMessage}
-      onLeave={() => { void send('leave_room') }}
-      onSkip={id => { void send('skip_absent_turn', { player_id: id }) }}
-      onRemove={id => { void send('remove_absent', { player_id: id }) }}
-      onRoll={() => send('roll_dice')}
-      onMove={(tileId) => { void send('move_piece', { tile_id: tileId }) }} />
+      connectionMessage={connectionMessage} send={send}
+      theme={selectedTheme} onThemeChange={setSelectedTheme} />
   }
 
   return (
-    <main className="lobby">
+    <main className={`lobby ${room ? 'in-room' : 'at-entry'}`}>
+      <ThemeArtwork theme={selectedTheme} scene="lobby" />
+      <div className="lobby-content">
       <header>
         <h1>Pixies</h1>
         <p role="status">{connectionMessage}</p>
       </header>
       {error && <p className="error" role="alert">{error}</p>}
+      <ThemePicker value={selectedTheme} onChange={setSelectedTheme} />
       {room ? (
         <section aria-labelledby="room-title">
           <h2 id="room-title">Room <code>{room.code}</code></h2>
           <RoomInvitation code={room.code} />
-          <RoomPlayers room={room} playerId={playerId} disabled={disabled}
-            onSkip={id => { void send('skip_absent_turn', { player_id: id }) }}
-            onRemove={id => { void send('remove_absent', { player_id: id }) }} />
-          <label className="theme-selector">Appearance on this device
-            <select value={selectedTheme}
-              onChange={event => setSelectedTheme(event.target.value as ThemeName)}>
-              <option value="default">Natural</option>
-              <option value="dark">Dark</option>
-              <option value="ocean">Ocean</option>
-              <option value="forest">Forest</option>
-              <option value="retro">Retro</option>
-            </select>
-          </label>
+          <RoomPlayers room={room} playerId={playerId} disabled={disabled} send={send} />
           {isHost ? (
-            <button disabled={disabled} onClick={() => send('start_game')}>Start game</button>
+            <>
+              <div className="theme-selector">
+                <label htmlFor="game-preset">Joc</label>
+                <select id="game-preset" value={selectedGame} disabled={disabled} aria-describedby="game-description"
+                  onChange={event => setSelectedGame(event.target.value as GamePresetName)}>
+                  {Object.entries(gamePresets).map(([id, game]) => <option key={id} value={id}>{game.name}</option>)}
+                </select>
+              </div>
+              <p id="game-description">{preset.description}</p>
+              <button disabled={disabled}
+                onClick={() => send('start_game', { definition: preset.definition })}>Start game</button>
+            </>
           ) : (
             <p role="status">Waiting for the host to start the game…</p>
           )}
@@ -94,6 +97,7 @@ function App() {
           {invitedRoom && <a href="/">Create a different room</a>}
         </form>
       )}
+      </div>
     </main>
   )
 }

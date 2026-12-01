@@ -41,12 +41,20 @@ class Room:
 
     def snapshot(self):
         # Recovery keys and socket bindings must never enter public state.
+        state = asdict(self.game_state) if self.game_state else None
+        if state is not None:
+            state['definition'] = self.game_state.definition.to_dict()
+            # Reveal the category on the board, but not which text is assigned to a tile.
+            for tile in state['board']['tiles']:
+                if 'challenge' in tile:
+                    tile['challenge'] = True
+                    tile.pop('skip_penalty', None)
         return {
             'code': self.code,
             'host_id': self.host_id,
             'players': self.players.copy(),
             'connected_players': self.connected_players(),
-            'game_state': asdict(self.game_state) if self.game_state else None,
+            'game_state': state,
             'revision': self.revision,
         }
 
@@ -232,8 +240,8 @@ def skip_absent_turn(sid, player_id):
         raise ValueError('There is no active game.')
     if state.current_player != player_id:
         raise ValueError('This player no longer has the current turn.')
-    game.advance_turn(state)
     state.message = f'{room.players[player_id]} was disconnected. The host skipped their turn.'
+    game.advance_turn(state)
     room.revision += 1
     return room
 

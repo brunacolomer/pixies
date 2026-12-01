@@ -1,0 +1,114 @@
+/* Shared structure, sizing and interaction. Visual styles live in themes/. */
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+h1, h2 { margin: 0 0 12px; }
+p { line-height: 1.5; }
+.lobby { max-width: 440px; margin: 64px auto; padding: 28px; }
+header { margin-bottom: 28px; }
+form { display: grid; gap: 12px; }
+input, select { width: 100%; min-height: 44px; padding: 10px; }
+button { padding: 11px 16px; }
+section > button { display: block; width: 100%; margin-top: 12px; }
+.divider { margin: 12px 0; text-align: center; }
+.theme-selector { display: grid; gap: 8px; margin: 16px 0; }
+.players { list-style: none; padding: 0; margin: 24px 0; }
+.players li { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; overflow-wrap: anywhere; }
+.player-details { display: flex; justify-content: space-between; gap: 12px; }
+.player-details > span { min-width: 0; }
+.player-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 10px; text-align: right; }
+.player-actions, .invitation-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.player-actions button, .invitation-actions button { min-height: 44px; }
+.invitation { margin: 16px 0; }
+.copy-field { display: block; margin-top: 12px; }
+.copy-field input { margin-top: 4px; }
+.invitation-qr { display: block; width: 240px; max-width: 100%; height: auto; margin: 12px auto; image-rendering: pixelated; }
+.board { display: block; }
+.board-edge { pointer-events: none; }
+.curse-marker { pointer-events: none; }
+.curse-player-marker { pointer-events: none; }
+.challenge-marker { pointer-events: none; }
+.board-tile.reachable { cursor: pointer; }
+.board-label { pointer-events: none; }
+.player-piece { pointer-events: none; }
+@media (max-width: 480px) {
+.lobby { margin: 24px 16px; padding: 24px; }
+}
+/* Game layout: the board owns the space between the two compact panels. */
+.game-screen { position: fixed; inset: 0; height: 100dvh; width: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; overflow: hidden; }
+.game-header { display: flex; align-items: center; gap: 12px; margin: 0; padding: max(8px, env(safe-area-inset-top)) 12px 8px; }
+.game-header strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-top { min-width: 0; }
+.curse-status { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; max-height: 23dvh; overflow-y: auto; overflow-wrap: anywhere; }
+.curse-status > div { min-width: 0; }
+.curse-status p { margin: 3px 0; white-space: pre-wrap; }
+.curse-status-symbol { flex: 0 0 28px; text-align: center; }
+.curse-status.own-curse { padding-left: 8px; }
+.icon-button { min-width: 44px; min-height: 44px; padding: 8px; }
+.board-area { position: relative; min-height: 0; overflow: hidden; }
+.board-viewport { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; cursor: grab; }
+.board-viewport:active { cursor: grabbing; }
+.board-camera { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.board-tools { position: absolute; bottom: 10px; right: 10px; display: flex; gap: 4px; }
+.board-tools button { min-width: 44px; min-height: 44px; padding: 8px; }
+.category-legend { position: absolute; top: 8px; left: 8px; max-width: min(320px, calc(100% - 16px)); max-height: 55%; overflow: auto; }
+.category-legend summary { min-height: 44px; padding: 10px 14px; cursor: pointer; }
+.category-legend ul { list-style: none; padding: 0 12px 8px; margin: 0; }
+.category-legend li { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; overflow-wrap: anywhere; }
+.category-legend p { margin: 3px 0 0; }
+.category-symbol { width: 28px; height: 28px; flex: 0 0 28px; display: block; }
+.game-announcements { position: absolute; top: max(76px, calc(env(safe-area-inset-top) + 68px)); left: 12px; right: 12px; z-index: 2; display: flex; justify-content: center; pointer-events: none; }
+.game-notice { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr) 28px; align-items: start; gap: 12px; width: min(100%, 440px); padding: 18px 12px 20px 16px; overflow: hidden; }
+.notice-icon { display: grid; place-items: center; width: 44px; height: 44px; line-height: 1; }
+.notice-label { display: block; margin: 1px 0 6px; }
+.notice-copy { min-width: 0; overflow-wrap: anywhere; }
+.notice-copy h2 { margin: 0; line-height: 1.15; text-wrap: balance; }
+.notice-copy p { margin: 8px 0 0; line-height: 1.45; }
+.notice-close { display: grid; place-items: center; width: 44px; height: 44px; margin: -10px -8px 0; padding: 0; pointer-events: auto; }
+.notice-progress { position: absolute; bottom: 0; left: 0; height: 3px; width: 100%; transform-origin: left; }
+@media (prefers-reduced-motion: reduce) {
+.notice-progress { display: none; }
+}
+.curse-symbol { line-height: 28px; text-align: center; }
+.game-controls { display: flex; align-items: center; gap: 16px; min-height: 104px; padding: 12px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.game-feedback { min-width: 0; }
+.game-feedback p { margin: 4px 0 0; }
+.challenge-stage { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: max(78px, calc(env(safe-area-inset-top) + 72px)) 22px max(22px, env(safe-area-inset-bottom)); pointer-events: none; perspective: 1100px; }
+.challenge-stage::before { content: ''; position: absolute; inset: 64px 0 0; pointer-events: none; }
+.challenge-card { position: relative; width: min(100%, 390px); min-width: 0; max-height: 100%; outline: none; pointer-events: auto; isolation: isolate; }
+.challenge-card::before, .challenge-card::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.challenge-card-face { display: flex; flex-direction: column; min-height: 0; max-height: calc(100dvh - max(78px, calc(env(safe-area-inset-top) + 72px)) - max(22px, env(safe-area-inset-bottom))); overflow: hidden; }
+.challenge-card-topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
+.challenge-card-topline > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.challenge-art { position: relative; flex: 0 0 auto; height: clamp(80px, 18dvh, 152px); overflow: hidden; }
+.challenge-art > svg { display: block; width: 100%; height: 100%; }
+.challenge-emblem { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 68px; height: 68px; transform: translate(-50%, -50%); }
+.challenge-emblem .category-symbol { width: 43px; height: 43px; }
+.challenge-corner { position: absolute; top: 14px; left: 14px; }
+.challenge-corner .category-symbol { width: 22px; height: 22px; }
+.challenge-corner-end { inset: auto 14px 14px auto; transform: rotate(180deg); }
+.challenge-card-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 22px 8px; overflow-wrap: anywhere; }
+.challenge-card-content > p { margin: 0 0 12px; }
+.challenge-card-content h2 { margin: 0 0 10px; }
+.challenge-text { white-space: pre-wrap; }
+.challenge-card-bottom { flex-shrink: 0; padding: 0 22px 14px; }
+.challenge-card-bottom > .challenge-penalty { margin: 6px 0 0; }
+.challenge-actions { display: flex; gap: 10px; margin: 10px 0 14px; }
+.challenge-actions button { flex: 1; min-height: 44px; }
+.challenge-waiting { margin: 10px 0 14px; text-align: center; }
+.challenge-edition { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 12px; }
+@media (max-height: 600px) {
+  .challenge-art { height: 76px; }
+  .challenge-card-topline { padding-block: 10px; }
+  .challenge-card-content { padding: 12px 18px 6px; }
+  .challenge-card-bottom { padding: 0 18px 10px; }
+  .challenge-actions { margin: 8px 0 10px; }
+  .challenge-edition { padding-top: 8px; }
+}
+.dice { flex: 0 0 76px; width: 76px; height: 76px; padding: 13px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 4px; }
+.dice-ready { grid-area: 1 / 1 / 4 / 4; display: grid; place-items: center; }
+.game-menu { width: min(360px, calc(100% - 32px)); max-height: 80dvh; overflow: auto; padding: 20px; }
+.menu-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.menu-heading h2 { margin: 0; }
+.game-menu > button { width: 100%; }

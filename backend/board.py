@@ -1,7 +1,7 @@
 import math
 import random
 
-from definition import DEFAULT_DEFINITION, GameDefinition
+from definition import DEFAULT_DEFINITION, Challenge, GameDefinition
 
 TILE_SPACING = 1.7
 MIN_TILE_DISTANCE = 1.45
@@ -53,16 +53,11 @@ def generate_board(
         return route
 
     def connect_route(source, target, route):
-        previous = source
-        for point in route[1:-1]:
-            current = add_tile(point)
-            edges.append((previous, current))
-            degrees[previous] += 1
-            degrees[current] += 1
-            previous = current
-        edges.append((previous, target))
-        degrees[previous] += 1
-        degrees[target] += 1
+        nodes = [source] + [add_tile(point) for point in route[1:-1]] + [target]
+        for a, b in zip(nodes, nodes[1:]):
+            edges.append((a, b))
+            degrees[a] += 1
+            degrees[b] += 1
 
     def route_is_clear(source, target, route):
         # Check the actual playable tiles, including clearance around junctions.
@@ -166,12 +161,28 @@ def generate_board(
                 connect_route(source, target, route)
                 intervals.append((a[0], b[0]))
 
-    return {
+    board = {
         'tiles': [{'id': f'tile_{node}', 'x': point[0], 'y': point[1], 'type': kinds[node]}
                   for node, point in enumerate(points)],
         'edges': [{'source': f'tile_{a}', 'target': f'tile_{b}'} for a, b in edges],
         'starts': {player: f'tile_{node}' for player, node in starts.items()},
     }
+    normal_tiles = [tile for tile in board['tiles'] if tile['type'] == 'normal']
+    curse_count = definition.curse.tiles if definition.curse is not None else 0
+    if len(definition.challenges) + curse_count > len(normal_tiles):
+        raise ValueError('This board has too few normal tiles for the configured challenges and curse.')
+    for tile, challenge in zip(rng.sample(normal_tiles, len(definition.challenges)), definition.challenges):
+        if isinstance(challenge, Challenge):
+            tile['challenge'] = challenge.text
+            if challenge.category is not None:
+                tile['challenge_category'] = challenge.category
+            if challenge.skip_penalty is not None:
+                tile['skip_penalty'] = challenge.skip_penalty.to_dict()
+        else:
+            tile['challenge'] = challenge
+    for tile in rng.sample([tile for tile in normal_tiles if 'challenge' not in tile], curse_count):
+        tile['curse'] = True
+    return board
 
 
 def _point_segment_distance(point, a, b):

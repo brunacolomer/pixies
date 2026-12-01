@@ -1,0 +1,90 @@
+{
+  "length": 10,
+  "encounter_frequency": 0.25,
+  "allow_backward": false,
+  "curse": {
+    "text": "Comença cada intervenció amb «Segons el mapa…» fins que passis la maledicció capturant un rival.",
+    "tiles": 4
+  },
+  "challenge_categories": [
+    {
+      "id": "explorador",
+      "name": "Explorador",
+      "description": "La persona que ha caigut a la casella protagonitza la prova.",
+      "color": "#2f8a4b",
+      "shape": "triangle"
+    },
+    {
+      "id": "company",
+      "name": "Company de ruta",
+      "description": "Tria una altra persona perquè respongui o representi el missatge.",
+      "color": "#246aa3",
+      "shape": "circle"
+    },
+    {
+      "id": "campament",
+      "name": "Campament",
+      "description": "Tot el grup participa en aquesta prova, sense modificar les regles del tauler.",
+      "color": "#a35c24",
+      "shape": "diamond"
+    }
+  ],
+  "challenges": [
+    {
+      "category": "explorador",
+      "text": "Descriu el paisatge d’un planeta desconegut amb tres detalls sorprenents.",
+      "skip_penalty": {
+        "type": "skip_turn"
+      }
+    },
+    {
+      "category": "explorador",
+      "text": "Explica com travessaries un riu portant només una cullera i una corda.",
+      "skip_penalty": {
+        "type": "move_back",
+        "steps": 6
+      }
+    },
+    {
+      "category": "explorador",
+      "text": "Fes amb mímica l’animal que vigila l’entrada del temple.",
+      "skip_penalty": {
+        "type": "move_back",
+        "steps": 3
+      }
+    },
+    {
+      "category": "explorador",
+      "text": "Inventa el nom i el crit d’un ocell que encara no s’ha descobert."
+    },
+    {
+      "category": "company",
+      "text": "Tria algú perquè expliqui quin objecte quotidià salvaria de l’equipatge."
+    },
+    {
+      "category": "company",
+      "text": "Tria algú perquè interpreti una brúixola que sempre s’equivoca."
+    },
+    {
+      "category": "company",
+      "text": "Tria algú perquè negociï el pas d’un pont amb un guardià imaginari."
+    },
+    {
+      "category": "company",
+      "text": "Tria algú perquè inventi una llegenda sobre la meta del tauler."
+    },
+    {
+      "category": "campament",
+      "text": "Decidiu entre tots tres objectes imprescindibles per passar una nit al bosc."
+    },
+    {
+      "category": "campament",
+      "text": "Creeu una criatura: cada persona hi afegeix una característica."
+    },
+    {
+      "category": "campament",
+      "text": "Feu una cadena de sons de la selva, un de diferent per persona."
+    },
+    "Has trobat un diari: resumeix l’expedició fins ara en una sola frase."
+  ]
+}

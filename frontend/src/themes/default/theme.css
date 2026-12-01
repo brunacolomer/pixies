@@ -1,0 +1,18 @@
+:root[data-theme="default"] {
+  --bg-color: #f4f6f3;
+  --surface-color: #ffffff;
+  --text-color: #24332c;
+  --border-color: #dce3dc;
+  --primary-color: #286342;
+  --primary-text: #ffffff;
+  --accent-color: #81b99a;
+  --tile-bg: #fffdf5;
+  --tile-border: #c5c4b5;
+  --start-bg: #d0e5d5;
+  --finish-bg: #f3d785;
+  --edge-color: #e0ddcf;
+  --dice-shake-duration: 180ms;
+  --dice-shake-rotation-start: -9deg;
+  --dice-shake-rotation-end: 9deg;
+  color-scheme: light;
+}

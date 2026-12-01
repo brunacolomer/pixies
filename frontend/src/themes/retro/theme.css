@@ -1,0 +1,18 @@
+:root[data-theme="retro"] {
+  --bg-color: #f0e68c;
+  --surface-color: #fafad2;
+  --text-color: #5c4a3d;
+  --border-color: #d4b971;
+  --primary-color: #8b4513;
+  --primary-text: #ffffff;
+  --accent-color: #daa520;
+  --tile-bg: #faf0e6;
+  --tile-border: #c4b082;
+  --start-bg: #9acd5a;
+  --finish-bg: #ffd700;
+  --edge-color: #deb887;
+  --dice-shake-duration: 180ms;
+  --dice-shake-rotation-start: -8deg;
+  --dice-shake-rotation-end: 8deg;
+  color-scheme: light;
+}

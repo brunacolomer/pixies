@@ -1,0 +1,131 @@
+/* A plain surface: game information and player identity carry all the detail. */
+:root[data-theme="minimal"] {
+  --font-family: system-ui, sans-serif;
+  --bg-color: #f7f7f7;
+  --surface-color: #ffffff;
+  --text-color: #202020;
+  --muted-color: #595959;
+  --border-color: #d0d0d0;
+  --primary-color: #202020;
+  --primary-text: #ffffff;
+  --accent-color: #737373;
+  --tile-bg: #ffffff;
+  --tile-border: #949494;
+  --start-bg: #e5e5e5;
+  --finish-bg: #d4d4d4;
+  --finish-border: #202020;
+  --edge-color: #c1c1c1;
+  --move-bg: #e8e8e8;
+  --move-border: #202020;
+  --move-hover-bg: #d4d4d4;
+  --curse-bg: #ededed;
+  --curse-color: #383838;
+  --curse-panel-bg: #f0f0f0;
+  --curse-panel-border: #d0d0d0;
+  --absent-color: #595959;
+  --piece-text: #ffffff;
+  --error-color: #a12424;
+  --dice-shake-duration: 180ms;
+  --dice-shake-rotation-start: -6deg;
+  --dice-shake-rotation-end: 6deg;
+  color-scheme: light;
+}
+
+:root[data-theme="minimal"] .lobby,
+:root[data-theme="minimal"] .game-menu,
+:root[data-theme="minimal"] .category-legend,
+:root[data-theme="minimal"] .game-notice,
+:root[data-theme="minimal"] .notice-icon,
+:root[data-theme="minimal"] button,
+:root[data-theme="minimal"] input,
+:root[data-theme="minimal"] select {
+  border-radius: 2px;
+  box-shadow: none;
+  background-image: none;
+}
+
+:root[data-theme="minimal"] .lobby {
+  border-color: var(--border-color);
+}
+
+:root[data-theme="minimal"] h1,
+:root[data-theme="minimal"] h2 {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+:root[data-theme="minimal"] .lobby h1 {
+  font-size: 30px;
+}
+
+:root[data-theme="minimal"] .secondary {
+  border: 1px solid var(--border-color);
+  background: var(--surface-color);
+  color: var(--text-color);
+}
+
+:root[data-theme="minimal"] .game-header,
+:root[data-theme="minimal"] .game-controls,
+:root[data-theme="minimal"] .board-viewport {
+  background: var(--surface-color);
+}
+
+:root[data-theme="minimal"] .game-header code {
+  color: var(--muted-color);
+}
+
+:root[data-theme="minimal"] .board-edge {
+  stroke-width: 0.045;
+  stroke-dasharray: none;
+}
+
+:root[data-theme="minimal"] .board-tile {
+  stroke-width: 0.025;
+  filter: none;
+}
+
+:root[data-theme="minimal"] .board-tile.reachable {
+  stroke-width: 0.075;
+  stroke-dasharray: none;
+}
+
+:root[data-theme="minimal"] .board-tile.category-tile.reachable {
+  stroke-width: 0.09;
+}
+
+:root[data-theme="minimal"] .board-label,
+:root[data-theme="minimal"] .piece-label {
+  font-family: system-ui, sans-serif;
+  font-weight: 500;
+}
+
+:root[data-theme="minimal"] .player-piece {
+  --player-color: hsl(var(--player-hue) 45% 30%);
+  filter: none;
+}
+
+:root[data-theme="minimal"] .dice {
+  border: 1px solid var(--text-color);
+  border-radius: 2px;
+}
+
+:root[data-theme="minimal"] .game-notice {
+  --notice-accent: #737373;
+  --notice-tint: #f0f0f0;
+  border: 1px solid var(--border-color);
+}
+
+:root[data-theme="minimal"] .notice-icon {
+  color: var(--text-color);
+}
+
+:root[data-theme="minimal"] .notice-label {
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+:root[data-theme="minimal"] .challenge-card-face,
+:root[data-theme="minimal"] .challenge-card::before,
+:root[data-theme="minimal"] .challenge-card::after { border-radius: 4px; box-shadow: none; }
+:root[data-theme="minimal"] .challenge-card::before { background: #e3e3e3; }
+:root[data-theme="minimal"] .challenge-card::after { background: #f0f0f0; }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="460" viewBox="0 0 460 460">
+ <defs><filter id="sea-ink"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".15"/></feComponentTransfer></filter></defs>
+ <rect width="460" height="460" fill="#087e90"/>
+ <g fill="none" stroke="#8bd4c3" stroke-width="1.3" opacity=".45" stroke-linecap="round">
+  <path d="M0 64Q57.5 28 115 64T230 64T345 64T460 64M0 77Q57.5 41 115 77T230 77T345 77T460 77" opacity=".45"/>
+  <path d="M0 352Q57.5 318 115 352T230 352T345 352T460 352M0 366Q57.5 332 115 366T230 366T345 366T460 366" opacity=".4"/>
+  <path d="M47 132q13-8 26-1t27-1m53 49q14-9 29-1t26-2m111-46q12-8 25-1t27-1M25 235q12-9 27-1t27-1m42 45q13-9 26-1t29-1m175-60q14-10 29-1t29-1M364 258q13-8 27-1t27-1M44 414q13-8 26-1t27-1m137 12q14-9 29-1t26-2m92-31q12-8 25-1t27-1"/>
+  <path d="M51 139q9-4 18 0m86 47q10-4 20 0m116 37q12-4 23 0m-65 206q10-4 20 0" opacity=".65"/>
+ </g>
+ <g fill="#d8ecd0" opacity=".5"><circle cx="111" cy="203" r=".8"/><circle cx="414" cy="173" r="1"/><circle cx="186" cy="402" r=".8"/><path d="m246 267 2-5 2 5-2 4ZM180 106l1.5-4 1.5 4-1.5 4Z"/></g>
+ <rect width="460" height="460" filter="url(#sea-ink)" style="mix-blend-mode:soft-light"/>
+</svg>

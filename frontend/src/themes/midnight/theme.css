@@ -1,0 +1,272 @@
+/* CRIM DE MITJANIT / a noir case file, haunted floor plan and blood-red evidence. */
+:root[data-theme="midnight"] {
+  --font-family: "Courier New", ui-monospace, monospace;
+  --bg-color: #0c0d14;
+  --surface-color: #1c1b25;
+  --text-color: #e4d8c0;
+  --muted-color: #b6a99b;
+  --border-color: #65525b;
+  --primary-color: #ad304a;
+  --primary-text: #fff3da;
+  --accent-color: #c3a86b;
+  --tile-bg: #d3c5a9;
+  --tile-border: #332532;
+  --start-bg: #8d7273;
+  --finish-bg: #443846;
+  --finish-border: #d1af76;
+  --edge-color: #a8394e;
+  --move-bg: #f0d7a2;
+  --move-border: #e4be63;
+  --move-hover-bg: #fff0c7;
+  --curse-bg: #563149;
+  --curse-color: #e3a9c5;
+  --curse-panel-bg: #302333;
+  --curse-panel-border: #8c4c6c;
+  --absent-color: #e5a487;
+  --piece-text: #fff1d0;
+  --error-color: #f0a2aa;
+  --dice-shake-duration: 210ms;
+  --dice-shake-rotation-start: -8deg;
+  --dice-shake-rotation-end: 8deg;
+  color-scheme: dark;
+  background-image: url('./floor.svg');
+}
+
+/* The entrance pairs a full horror poster with a worn police dossier. */
+:root[data-theme="midnight"] .lobby {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(325px, .82fr);
+  gap: clamp(30px, 5vw, 85px);
+  align-items: start;
+  width: min(1510px, 100%);
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: clamp(24px, 3.8vw, 60px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-theme="midnight"] .lobby::before { content: none; }
+:root[data-theme="midnight"] .lobby-content {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  margin: 34px 0 15px;
+  padding: clamp(23px, 3vw, 43px);
+  border: 1px solid #968a76;
+  border-radius: 0;
+  background: #dcd0b6 url('./paper.svg');
+  box-shadow: 7px 8px 0 #07080d, 0 0 65px #00000055;
+  color: #372b32;
+}
+:root[data-theme="midnight"] .lobby-content::before {
+  content: "EXPEDIENT / 013";
+  position: absolute;
+  left: -1px;
+  top: -25px;
+  padding: 7px 17px 5px;
+  border: 1px solid #968a76;
+  border-bottom: 0;
+  background: #dcd0b6;
+  color: #4a393e;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+:root[data-theme="midnight"] .lobby-content::after { content: ''; position: absolute; z-index: -1; width: 130px; height: 150px; bottom: 0; right: -14px; background: url('./stain.svg') center / contain no-repeat; opacity: .46; pointer-events: none; }
+:root[data-theme="midnight"] .lobby-content > header { margin: 0 0 26px; padding: 0 0 19px; border-bottom: 2px solid #8e3644; }
+:root[data-theme="midnight"] .lobby h1 { margin: 0; color: #7d2539; font-family: Georgia, serif; font-size: clamp(58px, 6vw, 88px); font-weight: 900; font-style: italic; letter-spacing: -.085em; line-height: 1.05; text-shadow: 2px 2px 0 #7d25392b; }
+:root[data-theme="midnight"] .lobby-content header p { margin: 14px 0 0; color: #65565a; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+:root[data-theme="midnight"] .lobby-content header p::before { content: '● '; color: #9c2c41; }
+:root[data-theme="midnight"] .lobby-content h2 { color: #58313d; font-family: Georgia, serif; font-size: 25px; }
+:root[data-theme="midnight"] label { font-size: 10px; font-weight: 700; letter-spacing: .065em; }
+:root[data-theme="midnight"] .theme-selector { margin: 20px 0; }
+:root[data-theme="midnight"] input,
+:root[data-theme="midnight"] select { min-height: 46px; border: 1px solid #76636a; border-radius: 1px; background: #14141e; color: #eee0c5; padding: 11px 12px; font-size: 14px; letter-spacing: 0; box-shadow: inset 0 0 12px #00000035; }
+:root[data-theme="midnight"] .lobby-content input,
+:root[data-theme="midnight"] .lobby-content select { border: 1px solid #8d7f73; border-bottom: 2px solid #6d5559; background: #efe4c9; color: #342831; box-shadow: inset 0 0 16px #b1a18433; color-scheme: light; }
+:root[data-theme="midnight"] button { min-height: 44px; border: 1px solid #d0a6a0; border-radius: 1px; background: #a53049; color: #fff0d3; font-weight: 700; font-size: 14px; letter-spacing: .025em; box-shadow: 3px 4px 0 #090b12; transition: background-color 180ms, box-shadow 180ms; }
+:root[data-theme="midnight"] button:hover:not(:disabled) { background: #c44559; }
+:root[data-theme="midnight"] button:active:not(:disabled) { box-shadow: 1px 1px 0 #090b12; }
+:root[data-theme="midnight"] button:focus-visible,
+:root[data-theme="midnight"] input:focus-visible,
+:root[data-theme="midnight"] select:focus-visible { outline: 2px solid #c6a567; outline-offset: 3px; }
+:root[data-theme="midnight"] .secondary { color: #e6d7b8; background: #292431; border-color: #8c7472; }
+:root[data-theme="midnight"] .secondary:hover:not(:disabled) { background: #48313e; }
+:root[data-theme="midnight"] .lobby-content .secondary { background: #c4b498; color: #472e38; border-color: #8f7370; }
+:root[data-theme="midnight"] .lobby-content .error { color: #9a263d; }
+:root[data-theme="midnight"] .divider { display: flex; align-items: center; gap: 12px; margin: 13px 0; color: #695259; font-size: 11px; font-style: italic; }
+:root[data-theme="midnight"] .divider::before,
+:root[data-theme="midnight"] .divider::after { content: ''; flex: 1; border-top: 1px dashed #9a7f75; }
+:root[data-theme="midnight"] .players li { border-bottom: 1px dashed #816767; }
+:root[data-theme="midnight"] .badge { color: #d2b579; font-size: 10px; }
+:root[data-theme="midnight"] .lobby-content .badge { color: #7c2d42; }
+:root[data-theme="midnight"] .lobby-content .absent { color: #8f4a39; }
+:root[data-theme="midnight"] .invitation-actions button { padding: 10px 11px; font-size: 12px; }
+:root[data-theme="midnight"] .invitation-qr { border: 7px solid #eee1c5; }
+
+/* Slow atmosphere, never a full-screen flash. */
+:root[data-theme="midnight"] .midnight-cover { --look: 0; position: sticky; top: 28px; min-width: 0; color: #d9cdb4; }
+:root[data-theme="midnight"] .midnight-cover-meta { display: flex; justify-content: space-between; gap: 10px; padding: 0 0 15px; border-bottom: 1px solid #6f434e; color: #b49b8f; font-size: 9px; font-weight: 700; letter-spacing: .1em; }
+:root[data-theme="midnight"] .midnight-live-dot { white-space: nowrap; color: #df8290; }
+:root[data-theme="midnight"] .midnight-live-dot::before { content: '● '; color: #ba3f55; }
+:root[data-theme="midnight"] .midnight-cover-title { position: relative; z-index: 1; margin: 29px 0 8px; color: #e0d4bb; font-family: "Bodoni MT", Didot, Georgia, serif; font-size: clamp(40px, 4.8vw, 77px); font-weight: 700; line-height: .96; letter-spacing: -.055em; }
+:root[data-theme="midnight"] .midnight-cover-title em { color: #d3576c; font-weight: 400; }
+:root[data-theme="midnight"] .midnight-cover-subtitle { margin: 15px 0 25px; color: #b5a38f; font-size: 11px; letter-spacing: .08em; }
+:root[data-theme="midnight"] .midnight-scene { position: relative; border: 1px solid #5f424d; background: #15151f; box-shadow: 5px 5px 0 #07080e; }
+:root[data-theme="midnight"] .midnight-mansion { display: block; width: 100%; height: auto; overflow: hidden; }
+:root[data-theme="midnight"] .midnight-house-depth { transform: translateX(calc(var(--look) * -7px)); transition: transform 650ms ease-out; }
+:root[data-theme="midnight"] .midnight-branches { transform-box: fill-box; transform-origin: center bottom; animation: midnight-branches 18s ease-in-out infinite alternate; }
+:root[data-theme="midnight"] .midnight-high-cloud { animation: midnight-cloud 28s ease-in-out infinite alternate; }
+:root[data-theme="midnight"] .midnight-fog { animation: midnight-fog 17s ease-in-out infinite alternate; }
+:root[data-theme="midnight"] .midnight-motes circle { animation: midnight-dust 12s ease-in-out infinite; }
+:root[data-theme="midnight"] .midnight-lit-window { transition: fill 700ms; animation: midnight-window 8s ease-in-out infinite alternate; }
+:root[data-theme="midnight"] .midnight-window-beam { transition: opacity 850ms; }
+:root[data-theme="midnight"] .midnight-grain { pointer-events: none; mix-blend-mode: screen; opacity: .6; }
+:root[data-theme="midnight"] .midnight-bloodstain { transform-box: fill-box; transform-origin: center top; animation: midnight-blood 10s ease-in-out infinite alternate; }
+:root[data-theme="midnight"] .midnight-crime-tape { position: absolute; left: -12px; right: -12px; bottom: 16%; overflow: hidden; padding: 9px 0 8px; border-block: 4px solid #201b22; color: #282029; background: #c6a960; transform: rotate(-5deg); text-align: center; font-size: clamp(8px, .9vw, 12px); font-weight: 900; letter-spacing: .1em; white-space: nowrap; box-shadow: 0 4px 0 #00000060; pointer-events: none; }
+:root[data-theme="midnight"] .midnight-case-stamp { position: absolute; right: -12px; top: 6%; padding: 10px 13px; border: 3px double #b24355; color: #d17983; background: #211822de; transform: rotate(12deg); text-align: center; font-size: 11px; letter-spacing: .08em; line-height: 1.6; }
+:root[data-theme="midnight"] .midnight-case-stamp b { font-size: 19px; }
+:root[data-theme="midnight"] .midnight-cover-bottom { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 25px; padding: 15px 0 0; border-top: 1px solid #67434e; color: #9e8d81; font-size: 9px; line-height: 1.7; letter-spacing: .06em; }
+:root[data-theme="midnight"] .midnight-torch { display: flex; align-items: center; gap: 8px; padding: 5px 0 5px 8px; border: 0; border-radius: 0; box-shadow: none; color: #d3b878; background: transparent; font-size: 10px; letter-spacing: 0; text-align: left; }
+:root[data-theme="midnight"] .midnight-torch:hover:not(:disabled),
+:root[data-theme="midnight"] .midnight-torch:active:not(:disabled) { color: #f0dbae; background: transparent; box-shadow: none; }
+:root[data-theme="midnight"] .midnight-torch > span { font-size: 27px; }
+
+/* The graph becomes a floor plan. These visual layers never capture a gesture. */
+:root[data-theme="midnight"] .game-screen { background: #10111a; }
+:root[data-theme="midnight"] .game-header { border-bottom: 2px solid #9a354a; background: #14131d url('./paper.svg'); }
+:root[data-theme="midnight"] .game-header strong { color: #dfd1b6; font-family: Georgia, serif; font-size: 18px; font-style: italic; }
+:root[data-theme="midnight"] .game-header code { padding: 5px 8px; border: 1px dashed #9a6d6c; color: #d6a5a1; font-size: 11px; letter-spacing: .12em; }
+:root[data-theme="midnight"] .game-header .icon-button { min-width: 44px; border: 1px solid #7d5a66; box-shadow: none; color: #e2c29f; background: #28202d; }
+:root[data-theme="midnight"] .board-viewport { background: #11131c url('./floor.svg') center / 420px 420px; }
+:root[data-theme="midnight"] .board-viewport::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 38% 30%, #85304518, transparent 65%); }
+:root[data-theme="midnight"] .board { overflow: visible; }
+:root[data-theme="midnight"] .midnight-world,
+:root[data-theme="midnight"] .midnight-token-art { pointer-events: none; }
+:root[data-theme="midnight"] .midnight-world > path { fill: none; stroke-linejoin: bevel; stroke-linecap: square; }
+:root[data-theme="midnight"] .midnight-corridor-shadow { stroke: #07090f; stroke-width: 2.85; }
+:root[data-theme="midnight"] .midnight-corridor-wall { stroke: #65515a; stroke-width: 2.58; }
+:root[data-theme="midnight"] .midnight-corridor-floor { stroke-width: 2.43; }
+:root[data-theme="midnight"] .midnight-corridor-carpet { stroke: #34212e; stroke-width: 1.65; stroke-dasharray: none; }
+:root[data-theme="midnight"] .midnight-thread-shadow { stroke: #0a0a11; stroke-width: .13; }
+:root[data-theme="midnight"] .midnight-map-dust circle { animation: midnight-map-dust 13s ease-in-out infinite; }
+:root[data-theme="midnight"] .midnight-candle-flame { transform-box: fill-box; transform-origin: center bottom; animation: midnight-candle 4s ease-in-out infinite alternate; }
+:root[data-theme="midnight"] .board-edge { stroke: #b73b53; stroke-width: .055; stroke-dasharray: none; }
+:root[data-theme="midnight"] .board-tile { fill: #d5c6a7; stroke: #3a2531; stroke-width: .04; filter: drop-shadow(.035px .05px 0 #080a10); }
+:root[data-theme="midnight"] .board-tile.start { fill: #7c5c65; stroke: #b48c84; stroke-width: .035; }
+:root[data-theme="midnight"] .board-tile.own-start { fill: #a56b6b; stroke: #d3b18d; stroke-width: .04; }
+:root[data-theme="midnight"] .board-tile.finish { fill: #403440; stroke: #ba9a6f; stroke-width: .05; }
+:root[data-theme="midnight"] .board-tile.category-tile { stroke: #14131c; stroke-width: .045; }
+:root[data-theme="midnight"] .board-tile.curse-tile { fill: #563149; stroke: #bb719b; stroke-width: .04; }
+:root[data-theme="midnight"] .curse-marker { fill: #eed2df; font-size: .58px; }
+:root[data-theme="midnight"] .board-tile.reachable { fill: var(--move-bg); stroke: var(--move-border); stroke-width: .085; stroke-dasharray: .045 .06; animation: midnight-selection 3s linear infinite; }
+:root[data-theme="midnight"] .board-tile.reachable:hover { fill: var(--move-hover-bg); }
+:root[data-theme="midnight"] .board-tile.category-tile.reachable { stroke-width: .12; }
+:root[data-theme="midnight"] .board-tile.reachable:focus-visible { stroke: #ffead0; stroke-width: .11; }
+:root[data-theme="midnight"] .challenge-marker { fill: #7b2c43; font-family: Georgia, serif; font-size: .53px; }
+:root[data-theme="midnight"] .board-label,
+:root[data-theme="midnight"] .piece-label { fill: #e1d3b7; stroke: #11121a; stroke-width: .075; paint-order: stroke; font-family: Georgia, serif; font-weight: 700; }
+:root[data-theme="midnight"] .player-piece { --player-color: hsl(var(--player-hue) 43% 31%); }
+:root[data-theme="midnight"] .piece-body { r: .26; stroke: #e1c49b; stroke-width: .035; filter: drop-shadow(.02px .04px 0 #090a10); }
+:root[data-theme="midnight"] .piece-body.curse-holder { stroke: #e19fc8; stroke-width: .085; }
+:root[data-theme="midnight"] .piece-halo { r: .39; stroke: #b8a78c; stroke-width: .03; }
+:root[data-theme="midnight"] .own-piece .piece-halo { stroke: #e3a4a8; stroke-dasharray: .035 .055; }
+:root[data-theme="midnight"] .piece-initials { font-family: "Courier New", monospace; font-size: .2px; font-weight: 800; }
+:root[data-theme="midnight"] .board-tools button,
+:root[data-theme="midnight"] .category-legend { border: 1px solid #8c6b6d; border-radius: 1px; color: #dfceb3; background: #211e2a url('./paper.svg'); box-shadow: 3px 3px 0 #080a10; }
+:root[data-theme="midnight"] .board-tools button { min-height: 44px; padding: 8px 10px; font-size: 12px; }
+:root[data-theme="midnight"] .category-legend summary { font-size: 12px; font-weight: 700; }
+:root[data-theme="midnight"] .game-controls { border-top: 2px solid #8b3549; background: #181620 url('./paper.svg'); }
+:root[data-theme="midnight"] .game-feedback strong { font-family: Georgia, serif; font-size: 17px; color: #e3d3b5; }
+:root[data-theme="midnight"] .game-feedback p { color: #b9a59b; font-size: 12px; }
+:root[data-theme="midnight"] .dice { color: #8b263d; background: #d8c9a9 url('./paper.svg'); border: 2px solid #8b6769; border-radius: 2px; box-shadow: 4px 5px 0 #5f273a; }
+:root[data-theme="midnight"] .dice:hover:not(:disabled) { background: #f0d7af url('./paper.svg'); }
+:root[data-theme="midnight"] .dice:disabled { opacity: .65; }
+:root[data-theme="midnight"] .dice.rolling { opacity: 1; }
+:root[data-theme="midnight"] .pip { border-radius: 22%; }
+:root[data-theme="midnight"] .curse-status { background: #302333; border-bottom: 1px solid #875a73; }
+:root[data-theme="midnight"] .game-menu { border: 1px solid #9a7778; border-radius: 1px; background: #211d28 url('./paper.svg'); box-shadow: 7px 8px 0 #090a10; }
+:root[data-theme="midnight"] .game-menu::backdrop { background: #06070dd9; }
+:root[data-theme="midnight"] .menu-heading { padding-bottom: 12px; border-bottom: 1px dashed #805963; }
+:root[data-theme="midnight"] .game-menu .menu-heading h2 { font-family: Georgia, serif; color: #ddc5a7; }
+
+/* A challenge is now an evidence file pulled from the case. */
+:root[data-theme="midnight"] .challenge-stage::before { background: #080910b3; }
+:root[data-theme="midnight"] .challenge-card { animation: midnight-file-reveal 800ms cubic-bezier(.16,.8,.2,1) both; }
+:root[data-theme="midnight"] .challenge-card::before,
+:root[data-theme="midnight"] .challenge-card::after { border: 1px solid #6b4d57; border-radius: 1px; background: #60253b; }
+:root[data-theme="midnight"] .challenge-card::after { background: #aaa08c; }
+:root[data-theme="midnight"] .challenge-card-face { border: 1px solid #9f8c79; border-radius: 1px; color: #3b2b34; background: #dfd2b7 url('./paper.svg'); box-shadow: 6px 8px 0 #07080e, 0 18px 70px #00000099; }
+:root[data-theme="midnight"] .challenge-card-topline { color: #e9d7bb; background: #35212e; border-bottom: 2px solid #9e3449; font-family: "Courier New", monospace; font-size: 9px; }
+:root[data-theme="midnight"] .challenge-art { border-bottom: 2px solid #973b4b; background: #211d29; }
+:root[data-theme="midnight"] .challenge-emblem { width: 62px; height: 62px; border: 1px dashed #9a535b; border-radius: 1px; color: #8c3049; background: #e6d7b7; box-shadow: 3px 3px 0 #0e111b80; transform: translate(-50%, -50%) rotate(-5deg); font-size: 41px; }
+:root[data-theme="midnight"] .challenge-corner { top: 12px; left: 12px; padding: 4px; background: #d9c5a3; border: 1px solid #6a3b49; }
+:root[data-theme="midnight"] .challenge-corner-end { top: auto; left: auto; right: 12px; bottom: 12px; }
+:root[data-theme="midnight"] .challenge-player { color: #70555b; font-size: 10px; font-weight: 700; }
+:root[data-theme="midnight"] .challenge-card-content h2 { font-family: Georgia, serif; color: #7c263f; font-size: clamp(24px, 7vw, 31px); font-style: italic; letter-spacing: -.025em; }
+:root[data-theme="midnight"] .challenge-text { color: #302731; font-family: Georgia, serif; font-size: clamp(18px, 5.3vw, 22px); font-weight: 700; }
+:root[data-theme="midnight"] .challenge-card-content .category-instructions { font-family: "Courier New", monospace; font-size: 11px; line-height: 1.5; font-weight: 400; color: #6a5459; }
+:root[data-theme="midnight"] .challenge-card-content .error { color: #98263f; }
+:root[data-theme="midnight"] .challenge-penalty { padding-left: 9px; border-left: 3px solid #a84250; color: #70505a; font-size: 11px; line-height: 1.4; }
+:root[data-theme="midnight"] .challenge-actions button { font-size: 14px; }
+:root[data-theme="midnight"] .challenge-actions .secondary { color: #4c2b38; background: #bcaa94; border-color: #8d636a; }
+:root[data-theme="midnight"] .challenge-edition { color: #79565d; border-color: #a47d76; font-size: 8px; }
+:root[data-theme="midnight"] .challenge-waiting { font-size: 12px; }
+:root[data-theme="midnight"] .game-notice { --notice-accent: #d07887; --notice-tint: #4b293a; border: 1px solid #ad7680; border-radius: 1px; color: #e6d4ba; background: #2a1c2a url('./paper.svg'); box-shadow: 5px 6px 0 #080a10; }
+:root[data-theme="midnight"] .notice-victory { --notice-accent: #dbb874; --notice-tint: #493328; }
+:root[data-theme="midnight"] .notice-curse { --notice-accent: #d3a0cf; --notice-tint: #442b4d; }
+:root[data-theme="midnight"] .notice-icon { border: 1px dashed var(--notice-accent); border-radius: 0; }
+:root[data-theme="midnight"] .notice-label { font-family: "Courier New", monospace; font-size: 9px; letter-spacing: .15em; }
+:root[data-theme="midnight"] .notice-copy h2 { font-family: Georgia, serif; font-style: italic; }
+:root[data-theme="midnight"] .notice-close { border: 0; box-shadow: none; background: transparent; color: #e0c3b4; font-size: 25px; }
+:root[data-theme="midnight"] .notice-close:hover:not(:disabled) { background: transparent; color: #ffb1b8; }
+
+@keyframes midnight-cloud { to { transform: translateX(35px); } }
+@keyframes midnight-fog { from { transform: translate(-22px, 0); } to { transform: translate(25px, -7px); } }
+@keyframes midnight-branches { to { rotate: -.8deg; } }
+@keyframes midnight-dust { 0%,100% { opacity: .08; transform: translate(0, 0); } 50% { opacity: .6; transform: translate(6px, -18px); } }
+@keyframes midnight-window { to { opacity: .65; } }
+@keyframes midnight-blood { to { scale: 1 1.045; } }
+@keyframes midnight-map-dust { 0%,100% { opacity: .2; transform: translate(0,0); } 50% { opacity: .6; transform: translate(.12px,-.2px); } }
+@keyframes midnight-candle { to { opacity: .55; scale: .85 1.08; } }
+@keyframes midnight-selection { to { stroke-dashoffset: -.42; } }
+@keyframes midnight-file-reveal { 0% { opacity: 0; transform: translate(35px, 60px) rotate(13deg) scale(.86); } 65% { opacity: 1; transform: translate(-4px, -5px) rotate(-2deg) scale(1.015); } 100% { opacity: 1; transform: none; } }
+
+@media (max-width: 960px) {
+  :root[data-theme="midnight"] .lobby { grid-template-columns: minmax(0, 1fr) minmax(300px, .9fr); gap: 32px; padding: 28px; }
+  :root[data-theme="midnight"] .lobby-content { padding: 25px; }
+  :root[data-theme="midnight"] .midnight-cover-title { font-size: 44px; }
+  :root[data-theme="midnight"] .midnight-cover-meta { font-size: 8px; }
+  :root[data-theme="midnight"] .midnight-crime-tape { font-size: 8px; }
+}
+@media (max-width: 700px) {
+  :root[data-theme="midnight"] .lobby { display: block; width: 100%; padding: 22px; margin: 0; }
+  :root[data-theme="midnight"] .midnight-cover { position: relative; top: 0; }
+  :root[data-theme="midnight"] .midnight-cover-title { margin-top: 23px; font-size: clamp(38px, 10.4vw, 66px); }
+  :root[data-theme="midnight"] .midnight-cover-subtitle { font-size: 10px; margin-bottom: 20px; }
+  :root[data-theme="midnight"] .midnight-case-stamp { right: -8px; font-size: 9px; padding: 7px 9px; }
+  :root[data-theme="midnight"] .midnight-case-stamp b { font-size: 16px; }
+  :root[data-theme="midnight"] .midnight-cover-bottom { font-size: 8px; margin-top: 22px; }
+  :root[data-theme="midnight"] .midnight-torch { font-size: 9px; }
+  :root[data-theme="midnight"] .lobby-content { margin: 50px 0 10px; padding: 25px 22px; }
+  :root[data-theme="midnight"] .lobby h1 { font-size: 68px; }
+  :root[data-theme="midnight"] .in-room .midnight-cover-title,
+  :root[data-theme="midnight"] .in-room .midnight-cover-subtitle,
+  :root[data-theme="midnight"] .in-room .midnight-cover-bottom { display: none; }
+  :root[data-theme="midnight"] .in-room .midnight-scene { margin-top: 15px; height: 155px; }
+  :root[data-theme="midnight"] .in-room .midnight-mansion { width: 100%; height: 100%; object-fit: cover; }
+  :root[data-theme="midnight"] .in-room .midnight-crime-tape { bottom: 10%; padding-block: 4px; font-size: 7px; }
+  :root[data-theme="midnight"] .in-room .midnight-case-stamp { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="midnight"] .midnight-cover *,
+  :root[data-theme="midnight"] .midnight-world *,
+  :root[data-theme="midnight"] .midnight-card-art *,
+  :root[data-theme="midnight"] .challenge-card,
+  :root[data-theme="midnight"] .board-tile.reachable { animation: none; transition: none; }
+  :root[data-theme="midnight"] .midnight-house-depth { transform: none; }
+  :root[data-theme="midnight"] button { transition: none; }
+}

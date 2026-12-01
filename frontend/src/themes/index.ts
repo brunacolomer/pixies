@@ -1,65 +1,37 @@
-import { defaultTheme } from './default'
-import { darkTheme } from './dark'
-import { oceanTheme } from './ocean'
-import { forestTheme } from './forest'
-import { retroTheme } from './retro'
+import './base.css'
+import type { ComponentType } from 'react'
+import type { ArtworkProps } from './types'
+import type { Tile } from '../socket'
 
-export type ThemeName = 'default' | 'dark' | 'ocean' | 'forest' | 'retro'
+type ThemeManifest = { name: string; tilePaths?: Partial<Record<Tile['type'], string>> }
+const manifests = import.meta.glob<ThemeManifest>('./*/theme.json', { eager: true, import: 'default' })
+const styles = import.meta.glob('./*/theme.css', { eager: true })
+const artwork = import.meta.glob<{ default: ComponentType<ArtworkProps> }>('./*/art.tsx', { eager: true })
 
-export interface Theme {
-  name: string
-  colors: {
-    bg: string
-    surface: string
-    text: string
-    border: string
-    primary: string
-    primaryText: string
-    accent: string
+export const themes = Object.fromEntries(Object.entries(manifests).map(([path, manifest]) => {
+  const id = path.split('/')[1]
+  if (typeof manifest.name !== 'string' || !manifest.name.trim() || !Object.hasOwn(styles, `./${id}/theme.css`)) {
+    throw new Error(`Incomplete theme pack: ${id}`)
   }
-  board: {
-    tileBg: string
-    tileBorder: string
-    startBg: string
-    finishBg: string
-    edgeColor: string
+  if (manifest.tilePaths && (typeof manifest.tilePaths !== 'object' || Object.entries(manifest.tilePaths).some(([type, path]) =>
+    !['normal', 'start', 'finish'].includes(type) || typeof path !== 'string' || !path.startsWith('M') || path.length > 4000))) {
+    throw new Error(`Invalid tile paths: ${id}`)
   }
-  animation: {
-    diceShakeDuration: string
-    diceShakeRotationStart: string
-    diceShakeRotationEnd: string
-  }
+  return [id, { ...manifest, Artwork: artwork[`./${id}/art.tsx`]?.default }]
+}))
+
+export type ThemeName = string
+
+export function savedTheme(): ThemeName {
+  try {
+    const saved = localStorage.getItem('pixies.theme')
+    if (saved && Object.hasOwn(themes, saved)) return saved
+  } catch { /* A restricted browser can still change themes for this visit. */ }
+  return 'atlas'
 }
 
-export const themes: Record<ThemeName, Theme> = {
-  default: defaultTheme,
-  dark: darkTheme,
-  ocean: oceanTheme,
-  forest: forestTheme,
-  retro: retroTheme
-}
-
-export function applyTheme(theme: Theme) {
-  const root = document.documentElement
-
-  root.style.setProperty('--bg-color', theme.colors.bg)
-  root.style.setProperty('--surface-color', theme.colors.surface)
-  root.style.setProperty('--text-color', theme.colors.text)
-  root.style.setProperty('--border-color', theme.colors.border)
-  root.style.setProperty('--primary-color', theme.colors.primary)
-  root.style.setProperty('--primary-text', theme.colors.primaryText)
-  root.style.setProperty('--accent-color', theme.colors.accent)
-  root.style.colorScheme = theme.name === 'dark' ? 'dark' : 'light'
-
-  const board = theme.board
-  root.style.setProperty('--tile-bg', board.tileBg)
-  root.style.setProperty('--tile-border', board.tileBorder)
-  root.style.setProperty('--start-bg', board.startBg)
-  root.style.setProperty('--finish-bg', board.finishBg)
-  root.style.setProperty('--edge-color', board.edgeColor)
-
-  const anim = theme.animation
-  root.style.setProperty('--dice-shake-duration', anim.diceShakeDuration)
-  root.style.setProperty('--dice-shake-rotation-start', anim.diceShakeRotationStart)
-  root.style.setProperty('--dice-shake-rotation-end', anim.diceShakeRotationEnd)
+export function applyTheme(name: ThemeName) {
+  const selected = Object.hasOwn(themes, name) ? name : 'atlas'
+  document.documentElement.dataset.theme = selected
+  try { localStorage.setItem('pixies.theme', selected) } catch { /* Keep the current appearance without persistence. */ }
 }

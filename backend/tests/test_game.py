@@ -27,6 +27,37 @@ class GeneratedBoardMovementTests(unittest.TestCase):
         self.assertEqual(self.game.positions['1'], self.game.board['starts']['1'])
         self.assertEqual(self.game.current_player, '1')
         self.assertIsNone(self.game.die)
+        event = self.game.last_event
+        self.assertEqual(event['kind'], 'capture')
+        self.assertEqual(event['player_id'], '0')
+        self.assertEqual(event['captured_ids'], ['1'])
+        with patch('game.secrets.randbelow', return_value=0):
+            roll_dice(self.game, '1')
+        self.assertEqual(self.game.last_event, event, 'A roll must not erase or repeat a capture.')
+
+    def test_repeated_captures_get_distinct_ids_and_invalid_moves_preserve_event(self):
+        target = self.neighbor(self.game.positions['0'])
+        ids = []
+        for _ in range(2):
+            self.game.current_player = '0'
+            self.game.positions['0'] = self.game.board['starts']['0']
+            self.game.positions['1'] = target
+            with patch('game.secrets.randbelow', return_value=0):
+                roll_dice(self.game, '0')
+            move_piece(self.game, '0', target)
+            ids.append(self.game.last_event['id'])
+        self.assertNotEqual(*ids)
+        before = asdict(self.game)
+        with self.assertRaises(ValueError):
+            move_piece(self.game, '1', target)
+        self.assertEqual(asdict(self.game), before)
+
+    def test_ordinary_movement_does_not_create_an_announcement(self):
+        target = self.neighbor(self.game.positions['0'])
+        with patch('game.secrets.randbelow', return_value=0):
+            roll_dice(self.game, '0')
+        move_piece(self.game, '0', target)
+        self.assertIsNone(self.game.last_event)
 
     def test_invalid_destination_does_not_change_state(self):
         with patch('game.secrets.randbelow', return_value=0):
@@ -55,6 +86,8 @@ class GeneratedBoardMovementTests(unittest.TestCase):
         move_piece(self.game, '0', finish)
         self.assertEqual(self.game.winner, '0')
         self.assertIsNone(self.game.current_player)
+        self.assertEqual(self.game.last_event['kind'], 'victory')
+        self.assertEqual(self.game.last_event['player_id'], '0')
 
 
 class DirectionTests(unittest.TestCase):

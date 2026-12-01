@@ -1,0 +1,120 @@
+{
+  "length": 6,
+  "encounter_frequency": 0.9,
+  "allow_backward": true,
+  "curse": {
+    "text": "Parla cantant fins que passis la maledicció capturant un rival.",
+    "tiles": 3
+  },
+  "challenge_categories": [
+    {
+      "id": "estrella",
+      "name": "El teu moment",
+      "description": "El missatge és per a la persona que ha caigut a la casella.",
+      "color": "#2f8a4b",
+      "shape": "star"
+    },
+    {
+      "id": "taronja",
+      "name": "La persona de la dreta",
+      "description": "Ho fa qui seu a la dreta de la persona que ha caigut a la casella.",
+      "color": "#db761b",
+      "shape": "circle"
+    },
+    {
+      "id": "lila",
+      "name": "Tu tries",
+      "description": "La persona que ha caigut a la casella decideix qui ho fa.",
+      "color": "#8553b8",
+      "shape": "diamond"
+    },
+    {
+      "id": "marró",
+      "name": "Tothom hi participa",
+      "description": "El missatge és per a tot el grup.",
+      "color": "#8a5b36",
+      "shape": "square"
+    },
+    {
+      "id": "duet",
+      "name": "En parella",
+      "description": "La persona que ha caigut a la casella tria algú per fer la prova conjuntament.",
+      "color": "#246aa3",
+      "shape": "triangle"
+    }
+  ],
+  "challenges": [
+    {
+      "category": "estrella",
+      "text": "Imita un animal sense fer soroll i deixa que el grup l’endevini.",
+      "skip_penalty": {
+        "type": "skip_turn"
+      }
+    },
+    {
+      "category": "estrella",
+      "text": "Fes un discurs de vint segons per presentar-te com a president del sofà.",
+      "skip_penalty": {
+        "type": "move_back",
+        "steps": 6
+      }
+    },
+    {
+      "category": "estrella",
+      "text": "Explica una història de tres frases que inclogui un pingüí i una torradora.",
+      "skip_penalty": {
+        "type": "move_back",
+        "steps": 3
+      }
+    },
+    {
+      "category": "taronja",
+      "text": "La persona de la dreta explica una anècdota que encara no conegui el grup."
+    },
+    {
+      "category": "taronja",
+      "text": "La persona de la dreta representa una professió amb mímica."
+    },
+    {
+      "category": "taronja",
+      "text": "La persona de la dreta inventa un eslògan per a un objecte de l’habitació."
+    },
+    {
+      "category": "lila",
+      "text": "Tria algú perquè faci un anunci improvisat d’un objecte de l’habitació."
+    },
+    {
+      "category": "lila",
+      "text": "Tria algú perquè expliqui què faria amb un dia completament lliure."
+    },
+    {
+      "category": "lila",
+      "text": "Tria algú perquè inventi un superpoder tan específic com inútil."
+    },
+    {
+      "category": "marró",
+      "text": "Compteu fins a deu entre tots sense parlar dues persones alhora."
+    },
+    {
+      "category": "marró",
+      "text": "Construïu una història: cada persona afegeix una paraula fins a completar una volta."
+    },
+    {
+      "category": "marró",
+      "text": "Inventeu un nom per al grup i celebreu-lo amb un gest conjunt."
+    },
+    {
+      "category": "duet",
+      "text": "Feu una conversa en què només es puguin fer preguntes durant vint segons."
+    },
+    {
+      "category": "duet",
+      "text": "Representeu un robot i la persona que intenta ensenyar-li a ballar."
+    },
+    {
+      "category": "duet",
+      "text": "Inventeu una salutació de tres moviments i ensenyeu-la al grup."
+    },
+    "Sorpresa: posa un títol de pel·lícula a aquesta partida."
+  ]
+}

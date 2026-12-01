@@ -1,0 +1,124 @@
+/* Shared appearance defaults. Each theme pack can override these rules. */
+:root { font-family: var(--font-family, system-ui, sans-serif); color: var(--text-color, #24332c); background: var(--bg-color, #f4f6f3); font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; }
+button:disabled { opacity: 0.5; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--accent-color, #81b99a); outline-offset: 3px; }
+.lobby { background: var(--surface-color, white); border: 1px solid var(--border-color, #dce3dc); border-radius: 12px; }
+header p { color: var(--muted-color, var(--text-color, #65766b)); font-size: 14px; }
+input, select { border: 1px solid var(--border-color, #bbc8bf); border-radius: 6px; color: inherit; background: var(--surface-color, white); }
+button { border: 0; border-radius: 6px; color: var(--primary-text, white); background: var(--primary-color, #286342); }
+.secondary { color: var(--primary-color, #286342); background: var(--bg-color, #edf3ef); }
+.divider { color: var(--text-color, #65766b); }
+.players li { border-bottom: 1px solid var(--border-color, #edf0ed); }
+.absent { color: var(--absent-color, #8b5217); font-size: 13px; }
+.copy-field { font-size: 13px; }
+.copy-field input { font-size: 14px; }
+.invitation p { font-size: 14px; }
+.badge { font-size: 13px; color: var(--primary-color, #286342); }
+.error { color: var(--error-color, #a12b2b); }
+.board-edge { stroke: var(--edge-color, #e0ddcf); stroke-width: 0.12; stroke-linecap: round; }
+.board-tile { fill: var(--tile-bg, #fffdf5); stroke: var(--tile-border, #c5c4b5); stroke-width: 0.025; }
+.board-tile:focus { outline: none; }
+.board-tile.start { fill: var(--start-bg, #d0e5d5); stroke: var(--accent-color, #81a58a); }
+.board-tile.finish { fill: var(--finish-bg, #f3d785); stroke: var(--finish-border, #c4a34f); }
+.board-tile.own-start { stroke: var(--primary-color, #286342); stroke-width: 0.05; }
+.board-tile.challenge-tile { stroke: var(--primary-color, #286342); stroke-width: 0.05; stroke-dasharray: 0.09 0.04; }
+.board-tile.category-tile { stroke: var(--text-color, #24332c); stroke-width: 0.035; stroke-dasharray: none; }
+.board-tile.category-tile.reachable { stroke: var(--move-border, #dc7710); stroke-width: 0.12; stroke-dasharray: 0.1 0.05; }
+.board-tile.curse-tile { fill: var(--curse-bg, #e8dfee); stroke: var(--curse-color, #68417b); stroke-width: 0.05; }
+.curse-marker { font-size: 0.6px; fill: var(--curse-color, #462451); }
+.piece-body { fill: var(--player-color); stroke: var(--piece-text, white); stroke-width: 0.025; }
+.curse-holder { stroke: var(--curse-color, #5a2172); stroke-width: 0.08; }
+.curse-player-marker { font-size: 0.38px; fill: var(--curse-color, #462451); stroke: var(--piece-text, white); stroke-width: 0.025; paint-order: stroke; }
+.challenge-marker { font-size: 0.5px; font-weight: 700; fill: var(--text-color, #24332c); }
+.board-tile.reachable { fill: var(--move-bg, #fff0cc); stroke: var(--move-border, #dc7710); stroke-width: 0.06; }
+.board-tile.reachable:hover { fill: var(--move-hover-bg, #ffe0a0); }
+.board-tile.reachable:focus-visible { stroke: var(--primary-color, #286342); stroke-width: 0.07; }
+.board-label { font-size: 0.32px; fill: var(--text-color, #24332c); }
+.player-piece { --player-color: hsl(var(--player-hue) 65% 38%); transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.piece-halo { fill: none; stroke: var(--primary-color, #286342); stroke-width: 0.045; opacity: 0; transition: opacity 200ms ease; }
+.active-piece .piece-halo, .own-piece .piece-halo { opacity: 1; }
+.own-piece .piece-halo { stroke-dasharray: 0.08 0.06; }
+.piece-initials { fill: var(--piece-text, white); font-size: 0.19px; font-weight: 700; }
+.piece-label { fill: var(--text-color, #24332c); stroke: var(--bg-color, #f4f6f3); stroke-width: 0.1; paint-order: stroke; font-size: 0.28px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+.player-piece, .piece-halo { transition: none; }
+}
+code { letter-spacing: 2px; }
+/* Game layout: the board owns the space between the two compact panels. */
+.game-screen { background: var(--bg-color, #f4f6f3); }
+.game-header { background: var(--surface-color, white); border-bottom: 1px solid var(--border-color, #dce3dc); }
+.game-header code { font-size: 13px; }
+.curse-status { color: var(--curse-color, #40224e); background: var(--curse-panel-bg, #f4eaf8); border-bottom: 1px solid var(--curse-panel-border, #dac6e3); }
+.curse-status strong { font-size: 14px; }
+.curse-status p { font-size: 14px; }
+.curse-status small { font-size: 12px; }
+.curse-status-symbol { font-size: 28px; }
+.curse-status.own-curse { border-left: 4px solid var(--curse-color, #75408d); }
+.icon-button { font-size: 22px; }
+.board-tools button { border: 1px solid var(--border-color, #c5cfc8); }
+.category-legend { background: var(--surface-color, white); border: 1px solid var(--border-color, #c5cfc8); border-radius: 8px; }
+.category-legend p { font-size: 13px; }
+.game-notice { --notice-accent: #b76312; --notice-tint: #fff0d3; color: var(--text-color, #24332c); background: var(--surface-color, white); border: 1px solid var(--notice-accent); border-radius: 18px; box-shadow: 0 10px 30px rgb(0 0 0 / 14%); animation: notice-lifetime 5200ms both; }
+.notice-victory { --notice-accent: #947016; --notice-tint: #fff3b5; }
+.notice-curse { --notice-accent: #8553b8; --notice-tint: #f0e6fa; }
+.notice-icon { color: var(--notice-accent); background: var(--notice-tint); border-radius: 14px; font-size: 30px; }
+.notice-label { font-size: 11px; font-weight: 800; letter-spacing: 1.4px; }
+.notice-copy h2 { font-size: clamp(20px, 5.5vw, 26px); }
+.notice-copy p { font-size: 13px; }
+.notice-close { color: inherit; background: transparent; font-size: 25px; }
+.notice-progress { background: var(--notice-accent); animation: notice-progress 5200ms linear both; }
+@keyframes notice-lifetime {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.96); }
+  7% { opacity: 1; transform: translateY(2px) scale(1); }
+  12%, 92% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-8px) scale(0.98); }
+}
+@keyframes notice-progress { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+.game-notice { animation: none; }
+.notice-progress { animation: none; }
+}
+.curse-symbol { font-size: 28px; color: var(--curse-color, #75408d); }
+.game-controls { background: var(--surface-color, white); border-top: 1px solid var(--border-color, #dce3dc); }
+.game-feedback p { font-size: 13px; color: var(--muted-color, var(--text-color, #65766b)); }
+.game-feedback .error { color: var(--error-color, #a12b2b); }
+.category-instructions { font-weight: 600; }
+.challenge-stage::before { background: rgb(13 35 50 / 42%); }
+.challenge-card { animation: card-deal 680ms cubic-bezier(.2, .75, .2, 1) both; }
+.challenge-card::before, .challenge-card::after { border: 1px solid var(--text-color); border-radius: 18px; background: var(--primary-color); transform: translate(-5px, 5px) rotate(-3deg); }
+.challenge-card::after { background: var(--accent-color); transform: translate(5px, 3px) rotate(2deg); }
+.challenge-card-face { border: 2px solid var(--text-color); border-radius: 18px; color: var(--text-color); background: var(--surface-color); box-shadow: 0 18px 60px rgb(0 0 0 / 26%); }
+.challenge-card-topline { border-bottom: 1px solid var(--border-color); font-size: 9px; font-weight: 800; letter-spacing: .1em; }
+.challenge-art { background: var(--start-bg); border-bottom: 1px solid var(--border-color); }
+.challenge-emblem { color: var(--primary-color); background: var(--surface-color); border: 1px solid var(--challenge-color, var(--primary-color)); border-radius: 50%; font-size: 44px; }
+.challenge-corner { color: var(--primary-color); font-size: 20px; }
+.challenge-player { color: var(--muted-color, var(--text-color)); font-size: 11px; }
+.challenge-card-content h2 { font-size: clamp(22px, 6vw, 30px); line-height: 1.08; }
+.challenge-card-content .category-instructions { font-size: 12px; line-height: 1.45; }
+.challenge-text { font-size: clamp(18px, 4.8vw, 23px); font-weight: 700; line-height: 1.4; }
+.challenge-penalty { font-size: 12px; line-height: 1.5; }
+.challenge-edition { border-top: 1px dashed var(--border-color); font-size: 8px; font-weight: 800; letter-spacing: .1em; }
+.challenge-edition > span:nth-child(2) { font-size: 17px; }
+.challenge-waiting { font-size: 13px; font-weight: 700; }
+@keyframes card-deal {
+  0% { opacity: 0; transform: translateY(70dvh) rotateZ(-17deg) rotateY(-45deg) scale(.7); }
+  62% { opacity: 1; transform: translateY(-12px) rotateZ(4deg) rotateY(4deg) scale(1.02); }
+  82% { transform: translateY(3px) rotateZ(-1deg) rotateY(0) scale(1); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .challenge-card { animation: none; } }
+.dice { background: var(--surface-color, white); color: var(--text-color, #24332c); border: 2px solid var(--accent-color, #65766b); border-radius: 14px; }
+.dice:disabled { opacity: 0.55; }
+.pip { background: currentColor; border-radius: 50%; }
+.dice-ready { font-size: 40px; }
+.dice.rolling { animation: dice-shake var(--dice-shake-duration, 180ms) ease-in-out infinite; opacity: 1; }
+@keyframes dice-shake { 0%, 100% { transform: rotate(var(--dice-shake-rotation-start, -9deg)); } 50% { transform: rotate(var(--dice-shake-rotation-end, 9deg)) translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+.dice.rolling { animation: none; }
+}
+.game-menu { border: 1px solid var(--border-color, #dce3dc); border-radius: 12px; color: inherit; background: var(--surface-color, white); }
+.game-menu::backdrop { background: rgb(0 0 0 / 30%); }
+.menu-heading h2 { font-size: 20px; }
+
+.category-symbol path { stroke: currentColor; stroke-width: 0.035; }

@@ -1,0 +1,18 @@
+:root[data-theme="ocean"] {
+  --bg-color: #e8f4f8;
+  --surface-color: #ffffff;
+  --text-color: #1a3a4a;
+  --border-color: #b8d4db;
+  --primary-color: #0d5c6e;
+  --primary-text: #ffffff;
+  --accent-color: #7ebac4;
+  --tile-bg: #f0fbfc;
+  --tile-border: #aab8bc;
+  --start-bg: #a3d1dc;
+  --finish-bg: #ffeaa7;
+  --edge-color: #c5dcd9;
+  --dice-shake-duration: 180ms;
+  --dice-shake-rotation-start: -9deg;
+  --dice-shake-rotation-end: 9deg;
+  color-scheme: light;
+}
